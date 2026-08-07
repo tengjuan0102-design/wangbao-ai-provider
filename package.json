@@ -1,17 +1,17 @@
 {
-  "name": "site-creator-vinext-starter",
+  "name": "wangbao-ai-provider",
   "version": "0.1.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext dev",
-    "build": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
-    "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "dev": "vite --config vite.config.spa.ts --port 5678 --host",
+    "dev:spa": "vite --config vite.config.spa.ts --port 5678 --host",
+    "build": "vite build --config vite.config.spa.ts",
+    "build:spa": "vite build --config vite.config.spa.ts",
+    "preview": "vite preview --config vite.config.spa.ts --port 5678 --host",
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern dist-spa"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
