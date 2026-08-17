@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { Checkbox, CheckboxGroup, Field, NavBar, Radio, RadioGroup, Rate, Slider, Stepper, Switch } from "vant";
+import { Button, Checkbox, CheckboxGroup, Field, NavBar, Radio, RadioGroup, Rate, Slider, Stepper, Switch } from "vant";
 import LucideIcon from "./lucide-icon.vue";
 import SelectionIcon from "./selection-icon.vue";
 import { RegionCascade } from "./region-cascade";
@@ -152,6 +152,25 @@ const disabledRadioValue = ref("选项一");
         />
       </section>
 
+      <section class="form-card component-card">
+        <div class="component-group-heading"><h2>底部表单操作栏</h2></div>
+        <div class="component-action-example">
+          <span class="component-example-label">单主按钮</span>
+          <div class="provider-action-bar component-action-preview">
+            <Button type="primary" block round>下一步</Button>
+          </div>
+        </div>
+        <div class="component-action-example">
+          <span class="component-example-label">上一步与主按钮</span>
+          <div class="provider-action-bar component-action-preview">
+            <div class="component-action-row">
+              <Button type="default" round>上一步</Button>
+              <Button type="primary" round>下一步</Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <RegionCascade v-model:show="regionOpen" @confirm="regionValue = $event" />
       <ListSelectPopup
         v-model:show="listSelectOpen"
@@ -163,3 +182,12 @@ const disabledRadioValue = ref("选项一");
     </div>
   </main>
 </template>
+
+<style scoped>
+.component-action-example + .component-action-example { margin-top: 16px; }
+.component-example-label { display: block; margin-bottom: 8px; color: #667085; font-size: 13px; line-height: 1.5; }
+.component-action-preview { position: static; width: auto; margin: 0 -14px -14px; box-shadow: 0 -4px 18px rgb(31 41 55 / 8%); }
+.component-action-example:first-of-type .component-action-preview { margin-bottom: 0; }
+.component-action-row { display: grid; grid-template-columns: 1fr 3fr; gap: 10px; }
+.component-action-row .van-button { width: 100%; }
+</style>

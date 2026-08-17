@@ -12,6 +12,7 @@ const props = defineProps<{
   onOpenDetail: () => void;
   onOpenOnboarding: () => void;
   onOpenProvider: () => void;
+  onOpenBusinessManagement: () => void;
   onOpenStandard: (type: StandardType) => void;
   onOpenShowcase: (type: ShowcaseType) => void;
 }>();
@@ -82,10 +83,10 @@ const foundationExamples: Entry[] = [
 
 const iterationEntries: Entry[] = [
   {
-    title: "开户",
-    description: "分步骤进件、证照上传和条件字段",
+    title: "2608业务开通管理",
+    description: "服务包开通申请、签约和状态跟踪",
     icon: "credit-card",
-    action: props.onOpenOnboarding,
+    action: props.onOpenBusinessManagement,
   },
   {
     title: "260804服务商管理",

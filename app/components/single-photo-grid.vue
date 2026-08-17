@@ -5,6 +5,10 @@ export type SinglePhotoItem = {
   exampleUrl?: string;
   exampleLabel?: string;
   certificate?: boolean;
+  guideUrl?: string;
+  guideTitle?: string;
+  guideTip?: string;
+  guideErrors?: Record<"cropped" | "blurred" | "glared", string>;
 };
 </script>
 
@@ -30,8 +34,11 @@ const capture = ref<string>();
 const fileInput = ref<HTMLInputElement | null>(null);
 const activeItem = computed(() => props.items.find(item => item.key === activeKey.value));
 const isEmblem = computed(() => activeItem.value?.label.includes("国徽"));
-const guideGoodImage = computed(() => isEmblem.value ? "./icons/id-card-emblem-good.png" : "./icons/id-card-example-good.png");
-const guideErrorImages = computed<Record<string, string>>(() => isEmblem.value ? {
+const guideGoodImage = computed(() => activeItem.value?.guideUrl || (isEmblem.value ? "./icons/id-card-emblem-good.png" : "./icons/id-card-example-good.png"));
+const guideTitle = computed(() => activeItem.value?.guideTitle || `${activeItem.value?.label ?? "上传图片"}示例`);
+const guideTip = computed(() => activeItem.value?.guideTip || "请确保上传证件完整清晰");
+const showGuideErrors = computed(() => Boolean(activeItem.value?.certificate || activeItem.value?.guideErrors));
+const guideErrorImages = computed<Record<string, string>>(() => activeItem.value?.guideErrors ?? (isEmblem.value ? {
   cropped: "./icons/id-card-emblem-cropped.png",
   blurred: "./icons/id-card-emblem-blurred.png",
   glared: "./icons/id-card-emblem-glared.png",
@@ -39,11 +46,11 @@ const guideErrorImages = computed<Record<string, string>>(() => isEmblem.value ?
   cropped: "./icons/id-card-example-cropped.png",
   blurred: "./icons/id-card-example-blurred.png",
   glared: "./icons/id-card-example-glared.png",
-});
+}));
 
 const openActions = (key: string) => {
   activeKey.value = key;
-  if (activeItem.value?.certificate) guideOpen.value = true;
+  if (activeItem.value?.certificate || activeItem.value?.guideUrl) guideOpen.value = true;
   else actionOpen.value = true;
 };
 const previewExample = (url?: string) => {
@@ -95,7 +102,10 @@ const onFileChange = (event: Event) => {
 </script>
 
 <template>
-  <div class="single-photo-grid" :class="props.items.length === 1 ? 'is-single' : 'is-double'">
+  <div
+    class="single-photo-grid"
+    :class="props.items.length === 1 ? 'is-single' : props.items.length === 3 ? 'is-triple' : 'is-double'"
+  >
     <div v-for="item in props.items" :key="item.key" class="single-photo-cell">
       <div
         v-if="item.exampleUrl"
@@ -142,11 +152,11 @@ const onFileChange = (event: Event) => {
   />
   <Popup v-model:show="guideOpen" position="bottom" round class="certificate-upload-guide">
     <header class="certificate-guide-header">
-      <h2>{{ activeItem?.label }}示例</h2>
+      <h2>{{ guideTitle }}</h2>
       <button type="button" aria-label="关闭" @click="guideOpen = false"><LucideIcon name="x" :size="22" /></button>
     </header>
     <div class="certificate-guide-content">
-      <div class="certificate-guide-grid">
+      <div class="certificate-guide-grid" :class="showGuideErrors ? 'has-errors' : 'is-simple'">
         <div class="certificate-guide-grid-top">
           <div
             class="certificate-guide-good"
@@ -159,9 +169,9 @@ const onFileChange = (event: Event) => {
           >
             <img :src="guideGoodImage" :alt="`${activeItem?.label}正确示例`" />
           </div>
-          <p class="certificate-guide-tip">请确保上传证件完整清晰</p>
+          <p class="certificate-guide-tip">{{ guideTip }}</p>
         </div>
-        <div class="certificate-guide-grid-bottom">
+        <div v-if="showGuideErrors" class="certificate-guide-grid-bottom">
           <div class="certificate-guide-errors">
             <div v-for="item in [{ label: '边框不完整', key: 'cropped' }, { label: '照片模糊', key: 'blurred' }, { label: '强光反射', key: 'glared' }]" :key="item.key" class="certificate-guide-error-item">
               <span class="certificate-guide-error-image">

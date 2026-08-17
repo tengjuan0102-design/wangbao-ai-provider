@@ -1,5 +1,5 @@
 <script lang="ts">
-export type LucideIconName = "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down" | "check" | "x" | "info" | "pencil" | "percent" | "file-lock-2" | "map-pin" | "search" | "store" | "camera" | "shopping-cart" | "user-plus" | "network" | "server" | "shuffle" | "stamp" | "circle-dollar-sign" | "message-circle" | "credit-card" | "music-2" | "summary";
+export type LucideIconName = "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down" | "check" | "x" | "info" | "pencil" | "percent" | "file-lock-2" | "map-pin" | "search" | "store" | "building-2" | "house" | "camera" | "shopping-cart" | "user-plus" | "network" | "server" | "shuffle" | "stamp" | "circle-dollar-sign" | "message-circle" | "credit-card" | "music-2" | "summary";
 </script>
 
 <script setup lang="ts">
@@ -21,6 +21,8 @@ withDefaults(defineProps<{ name: LucideIconName; size?: number | string; strokeW
     <template v-else-if="name === 'map-pin'"><path d="M20 10c0 5-5.5 11-8 13-2.5-2-8-8-8-13a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="3" /></template>
     <template v-else-if="name === 'search'"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></template>
     <template v-else-if="name === 'store'"><path d="M3 9l2-5h14l2 5" /><path d="M5 13v8h14v-8" /><path d="M9 21v-6h6v6" /><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /></template>
+    <template v-else-if="name === 'building-2'"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18" /><path d="M6 12H4a2 2 0 0 0-2 2v8h20v-8a2 2 0 0 0-2-2h-2" /><path d="M10 6h4M10 10h4M10 14h4M10 18h4" /></template>
+    <template v-else-if="name === 'house'"><path d="m3 11 9-8 9 8" /><path d="M5 10v11h14V10" /><path d="M9 21v-6h6v6" /></template>
     <template v-else-if="name === 'camera'"><path d="M14.5 4 16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l1.5-3z" /><circle cx="12" cy="13" r="3" /></template>
     <template v-else-if="name === 'shopping-cart'"><circle cx="9" cy="20" r="1" /><circle cx="19" cy="20" r="1" /><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6" /></template>
     <template v-else-if="name === 'user-plus'"><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></template>

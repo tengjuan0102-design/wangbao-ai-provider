@@ -838,23 +838,24 @@ textarea {
 }
 
 .onboarding-steps-card {
-  position: fixed;
-  z-index: 19;
-  right: 50%;
+  position: sticky;
   top: 46px;
-  width: min(100%, 430px);
-  margin: 0;
+  z-index: 19;
+  margin: 0 12px;
   overflow: hidden;
-  border-radius: 0;
-  transform: translateX(50%);
-  background: var(--gray-1);
+  border-radius: 10px;
+  background: #fff;
   box-shadow: none;
+}
+
+.onboarding-steps-card .onboarding-custom-steps {
+  padding: 10px 14px 14px;
 }
 
 .onboarding-custom-steps {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   align-items: start;
   padding: 14px 14px 10px;
 }
@@ -862,8 +863,8 @@ textarea {
 .onboarding-custom-steps::before {
   position: absolute;
   top: 31px;
-  left: calc(14px + (100% - 28px) / 6 + 16px);
-  right: calc(14px + (100% - 28px) / 6 + 16px);
+  left: calc(14px + (100% - 28px) / 8 + 16px);
+  right: calc(14px + (100% - 28px) / 8 + 16px);
   height: 2px;
   background: var(--gray-3);
   content: "";
@@ -874,13 +875,18 @@ textarea {
   background: var(--gray-3);
 }
 
-/* step 1: left segment red */
+/* step 1: first segment */
 .onboarding-custom-steps.step-1::before {
-  background: linear-gradient(to right, #ffe0d7 50%, var(--gray-3) 50%);
+  background: linear-gradient(to right, #ffe0d7 33.33%, var(--gray-3) 33.33%);
 }
 
-/* step 2: full red */
+/* step 2: first two segments */
 .onboarding-custom-steps.step-2::before {
+  background: linear-gradient(to right, #ffe0d7 66.66%, var(--gray-3) 66.66%);
+}
+
+/* step 3: full bar */
+.onboarding-custom-steps.step-3::before {
   background: #ffe0d7;
 }
 
@@ -1032,7 +1038,21 @@ textarea {
 }
 
 .provider-steps-bar .onboarding-custom-steps {
+  grid-template-columns: repeat(3, 1fr);
   padding: 10px 14px 14px;
+}
+
+.provider-steps-bar .onboarding-custom-steps::before {
+  left: calc(14px + (100% - 28px) / 6 + 16px);
+  right: calc(14px + (100% - 28px) / 6 + 16px);
+}
+
+.provider-steps-bar .onboarding-custom-steps.step-1::before {
+  background: linear-gradient(to right, #ffe0d7 50%, var(--gray-3) 50%);
+}
+
+.provider-steps-bar .onboarding-custom-steps.step-2::before {
+  background: #ffe0d7;
 }
 
 .provider-fail-card {
@@ -2246,7 +2266,7 @@ body .van-field__control[readonly],
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 104px 12px 0;
+  padding: 12px 12px 0;
 }
 
 .onboarding-form .form-card {
@@ -2306,6 +2326,22 @@ body .van-field__control[readonly],
   line-height: 15px;
 }
 
+.onboarding-material-title .onboarding-material-action {
+  margin-left: auto;
+  color: var(--primary);
+  font-size: var(--font-form);
+  line-height: 23px;
+}
+
+.material-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--font-small);
+  cursor: pointer;
+}
+
 .onboarding-material-field .van-uploader,
 .onboarding-material-field .van-uploader__wrapper {
   width: 100%;
@@ -2317,6 +2353,18 @@ body .van-field__control[readonly],
   min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.onboarding-material-field > .single-photo-grid {
+  margin-top: 8px;
+}
+
+.single-photo-grid.is-triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.single-photo-grid.is-triple .single-photo-upload {
+  gap: 3px;
 }
 
 .single-photo-cell {
@@ -2430,7 +2478,7 @@ body .van-field__control[readonly],
 
 .certificate-guide-grid {
   display: flex;
-  width: min(100%, 260px);
+  width: 100%;
   flex-direction: column;
   gap: 14px;
   margin: 0 auto;
@@ -2448,6 +2496,7 @@ body .van-field__control[readonly],
 }
 
 .certificate-guide-tip {
+  width: 100%;
   margin: 8px 0 0;
   color: var(--gray-6);
   font-size: var(--font-body);
@@ -2457,7 +2506,7 @@ body .van-field__control[readonly],
 
 .certificate-guide-good {
   position: relative;
-  width: 100%;
+  width: min(100%, 260px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -2472,10 +2521,26 @@ body .van-field__control[readonly],
   border-radius: 8px;
 }
 
+.certificate-guide-grid.has-errors .certificate-guide-good {
+  display: flex;
+  height: 158px;
+  align-items: center;
+  justify-content: center;
+}
+
+.certificate-guide-grid.has-errors .certificate-guide-good > img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .certificate-guide-errors {
   display: grid;
+  width: min(100%, 260px);
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  margin: 0 auto;
 }
 
 .certificate-guide-error-item {
@@ -2491,10 +2556,24 @@ body .van-field__control[readonly],
   background: transparent;
 }
 
+.certificate-guide-grid.has-errors .certificate-guide-error-image {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+}
+
 .certificate-guide-error-image img {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.certificate-guide-grid.has-errors .certificate-guide-error-image img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .certificate-guide-errors em {
@@ -2680,7 +2759,7 @@ body .van-field__control[readonly],
 }
 
 .onboarding-material-field .onboarding-tip {
-  margin: 6px 0 -4px;
+  margin: 6px 0 0;
 }
 
 .single-photo-preview-label {
@@ -2753,6 +2832,10 @@ body .van-field__control[readonly],
   color: var(--gray-8);
 }
 
+.validity-period-field.hide-bottom-line .validity-date-range button {
+  border-bottom: 0;
+}
+
 .onboarding-action-card {
   position: fixed;
   z-index: 20;
@@ -2806,12 +2889,22 @@ body .van-field__control[readonly],
   font-weight: 400;
 }
 
+/* 申请详情只读模式 */
+.onboarding-form--readonly .van-cell,
+.onboarding-form--readonly .van-cell-group,
+.onboarding-form--readonly .van-field__control,
+.onboarding-form--readonly .single-photo-cell,
+.onboarding-form--readonly .photo-uploader-btn {
+  pointer-events: none;
+}
+
 .rate-section h3 {
   margin: 12px 14px 6px;
   color: var(--gray-10);
   font-size: var(--font-small);
   font-weight: 500;
 }
+
 
 .rate-section .rate-package-title {
   margin: 14px 14px 4px;
@@ -3211,6 +3304,27 @@ body .van-field__control[readonly],
   font-weight: 600;
 }
 
+/* 短信验证弹窗内容区 */
+.sms-verify-body {
+  padding: 0 20px 20px;
+}
+
+.sms-verify-desc {
+  font-size: var(--font-small);
+  color: var(--gray-7);
+  margin-bottom: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.sms-verify-body .van-field {
+  padding: 0;
+}
+.sms-verify-body .van-field::after {
+  left: 0;
+  right: 0;
+}
+
 .loading-row {
   justify-content: space-around;
   padding: 12px 0;
@@ -3540,6 +3654,154 @@ body .van-field__control[readonly],
   color: var(--van-primary-color);
 }
 
+.list-select-option.has-detail {
+  min-height: 96px;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--gray-3);
+  border-radius: var(--card-radius);
+}
+
+.list-select-option.has-detail:last-child {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--gray-3);
+}
+
+.list-select-option-icon {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--color-red-light);
+  color: var(--van-primary-color);
+}
+
+.list-select-option-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.list-select-option-content strong {
+  color: var(--gray-10);
+  font-size: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.list-select-option-content small {
+  color: var(--gray-6);
+  font-size: var(--font-small);
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.list-select-option.has-detail > .lucide-icon {
+  flex: none;
+  color: var(--gray-5);
+}
+
+/* 服务包卡片选择弹窗 */
+.service-card-popup {
+  max-height: 72vh;
+  overflow: hidden;
+  background: #fff;
+}
+
+.service-card-list {
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.service-card-group-title {
+  margin: 14px 0 10px;
+  padding: 0 4px;
+  color: var(--gray-6);
+  font-size: var(--font-small);
+  font-weight: 500;
+}
+
+.service-card-group-title:first-child {
+  margin-top: 0;
+}
+
+.service-card-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--gray-3);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--gray-10);
+  text-align: left;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.service-card-option:last-child {
+  margin-bottom: 0;
+}
+
+.service-card-option.selected {
+  border-color: var(--van-primary-color);
+  background: #fff;
+}
+
+.service-card-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.service-card-name {
+  font-size: var(--font-form);
+  font-weight: 500;
+}
+
+.service-card-checkbox {
+  flex: none;
+  pointer-events: none;
+}
+
+.service-card-checkbox .van-checkbox__icon {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  overflow: visible;
+  line-height: 20px;
+}
+
+/* 服务包说明文字 */
+.service-card-desc {
+  font-size: var(--font-small);
+  color: var(--gray-6);
+  line-height: 1.5;
+}
+
+/* 已开通状态 — 不可选择 */
+.service-card-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--gray-1);
+}
+.service-card-disabled:active {
+  transform: none;
+}
+
+/* 底部确认按钮栏 */
+.service-card-confirm-bar {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -2px 12px rgb(31 41 55 / 6%);
+}
 .industry-cascade-popup {
   height: min(68vh, 620px);
   overflow: hidden;
@@ -3818,4 +4080,544 @@ body .van-field__control[readonly],
   border-radius: 9999px;
   font-size: var(--font-title);
   font-weight: 600;
+}
+
+/* ── 合规协议区域 ──────────────────────────── */
+.onboarding-agreement-inline {
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.agreement-section {
+  display: block;
+  padding: 10px 0 12px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.agreement-section .van-checkbox {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.agreement-section.agreement-error .van-checkbox__icon {
+  border-color: var(--color-red-normal);
+}
+
+.agreement-links {
+  display: inline;
+  margin-left: 4px;
+  padding-left: 0;
+  line-height: inherit;
+}
+
+.agreement-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--van-primary-color);
+  font-size: 14px;
+  line-height: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.agreement-link + .agreement-link {
+  margin-left: 6px;
+}
+
+.agreement-content {
+  padding: 16px 14px;
+  font-size: var(--font-form);
+  line-height: 1.8;
+  color: var(--gray-8);
+}
+
+.agreement-text {
+  font-size: 14px;
+  color: var(--gray-10);
+}
+
+/* 本地预览不依赖 Vant 图标字体，选择字段统一使用线性右箭头。 */
+.onboarding-page .van-cell__right-icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  color: transparent;
+  font-size: 0;
+}
+
+.onboarding-page .van-cell__right-icon::before {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid var(--gray-6);
+  border-right: 1.5px solid var(--gray-6);
+  content: "";
+  transform: rotate(45deg);
+}
+
+/* ── 只读字段 ─────────────────────────────── */
+.field-readonly {
+  opacity: 0.65;
+}
+
+.field-readonly .van-field__control {
+  color: var(--gray-7);
+}
+
+/* 选择类 readonly（防键盘弹出）不改变文字颜色 */
+.onboarding-form .van-field__control[readonly] {
+  opacity: 1;
+  color: var(--gray-10);
+}
+
+.onboarding-form .field-readonly .van-field__control[readonly] {
+  opacity: 1;
+  color: var(--gray-7);
+}
+
+.merchant-context-row {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-bottom: var(--hairline-width) solid var(--gray-3);
+  font-size: var(--font-form);
+  line-height: var(--line-single);
+}
+
+.merchant-context-row > span {
+  color: var(--gray-10);
+}
+
+.merchant-context-row > strong {
+  min-width: 0;
+  color: var(--gray-8);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+/* ── 2608业务开通管理 列表页 ────────────────── */
+.business-management-page {
+  background: var(--gray-1);
+  min-height: 100vh;
+}
+
+/* 胶囊 Tab 栏 — Figma 设计：白色胶囊，选中红色文字、未选中灰色文字。搜索栏复用 provider-search-page-bar */
+.bm-sticky-header {
+  background: var(--gray-1);
+}
+
+.bm-capsule-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px;
+  overflow-x: auto;
+  background: var(--gray-1);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.bm-capsule-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.bm-capsule-tab {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--gray-8);
+  font-size: var(--font-body);
+  font-weight: 400;
+  line-height: 21px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.bm-capsule-tab.is-active {
+  color: var(--van-primary-color);
+  font-weight: 600;
+}
+
+.business-management-page .provider-list-content {
+  padding-bottom: 90px;
+}
+
+.business-management-page .bm-swipe-cell {
+  overflow: hidden;
+  border-radius: var(--card-radius);
+}
+
+.business-management-page .bm-swipe-delete {
+  width: 72px;
+  height: 100%;
+  border-radius: 0;
+  font-size: var(--font-body);
+}
+
+.business-management-page .bm-info-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: baseline;
+  margin-top: 6px;
+  color: var(--gray-6);
+  font-size: var(--font-small);
+  line-height: 1.5;
+}
+
+.business-management-page .bm-heading-content {
+  min-width: 0;
+}
+
+.business-management-page .bm-submit-time {
+  margin: 4px 0 0;
+  color: var(--gray-6);
+  font-size: var(--font-small);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.business-management-page .bm-card-divider {
+  height: 1px;
+  margin: 10px 0 8px;
+  background: var(--gray-3);
+  transform: scaleY(0.5);
+  transform-origin: center;
+}
+
+.business-management-page .bm-info-label {
+  white-space: nowrap;
+}
+
+.business-management-page .bm-info-value {
+  min-width: 0;
+  color: var(--gray-8);
+  overflow-wrap: anywhere;
+}
+
+/* 开通商户选择面板 — 底部留白 32px */
+.bm-open-select-body {
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+.bm-open-select-body .preview-entry-card {
+  display: grid;
+  gap: 12px;
+  overflow: visible;
+  background: transparent;
+}
+
+.bm-open-select-body .preview-entry {
+  min-height: 96px;
+  padding: 12px;
+  border: 1px solid var(--gray-3);
+  border-radius: var(--card-radius);
+}
+
+.bm-open-select-body .preview-entry:last-child {
+  border-bottom: 1px solid var(--gray-3);
+}
+
+.bm-open-select-body .preview-entry-content {
+  gap: 3px;
+}
+
+.bm-open-select-body .preview-entry-content strong {
+  font-size: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.bm-open-select-body .preview-entry-content small {
+  overflow: visible;
+  font-size: var(--font-small);
+  line-height: 1.7;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* 卡片底部操作区 — 去签约按钮 */
+.bm-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 14px 14px;
+}
+
+/* 加载更多 — 页面独有分页模式 */
+.bm-load-more {
+  text-align: center;
+  padding: 16px;
+  font-size: var(--font-small);
+  color: var(--van-primary-color);
+  cursor: pointer;
+}
+.bm-load-end {
+  color: var(--gray-5);
+  cursor: default;
+}
+
+/* 选择商户弹窗滚动容器 */
+.bm-merchant-search {
+  padding: 0 14px 8px;
+}
+
+.bm-merchant-search .van-search {
+  padding: 0;
+}
+
+.bm-merchant-search .van-search__content {
+  height: 36px;
+  align-items: center;
+  background: var(--gray-2);
+}
+
+.bm-merchant-scroll {
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.bm-merchant-scroll .list-select-option {
+  min-height: 88px;
+  padding: 12px 0;
+}
+
+.bm-merchant-option-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+.bm-merchant-option-content strong {
+  overflow: hidden;
+  width: 100%;
+  color: var(--gray-10);
+  font-size: var(--font-form);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bm-merchant-option-content span {
+  color: var(--gray-6);
+  font-size: var(--font-small);
+  line-height: 1.5;
+}
+
+.bm-merchant-empty {
+  padding: 36px 0;
+  color: var(--gray-6);
+  font-size: var(--font-form);
+  text-align: center;
+}
+
+/* 签约弹窗 — 二维码占位布局，项目无等价样式 */
+.bm-sign-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 0;
+}
+.bm-sign-desc {
+  font-size: var(--font-small);
+  color: var(--gray-7);
+  margin-bottom: 20px;
+}
+.bm-sign-qr-placeholder {
+  width: 160px;
+  height: 160px;
+  border: 1px dashed var(--gray-4);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--gray-5);
+  font-size: var(--font-small);
+  margin-bottom: 20px;
+}
+.bm-sign-link-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.bm-sign-link-text {
+  flex: 1;
+  font-size: var(--font-small);
+  color: var(--gray-6);
+  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 商户详情页 ─────────────────────────────── */
+.merchant-detail-page .merchant-detail-content {
+  padding-bottom: 24px;
+}
+
+/* 业务管理：服务头部（可点击展开） */
+.md-service-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0 14px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-service-header:first-child {
+  padding-top: 0;
+}
+
+.md-service-header.is-expanded {
+  padding-bottom: 10px;
+}
+
+.md-service-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.md-service-header-left h3 {
+  margin: 0;
+  font-size: var(--font-form);
+  font-weight: 600;
+  color: var(--gray-10);
+}
+
+.md-service-chevron {
+  flex: none;
+  color: var(--gray-5);
+  transition: transform 0.2s;
+}
+
+/* 业务管理：展开区域 */
+.md-service-body {
+  padding: 0 0 14px;
+  border-top: 1px solid var(--gray-1);
+}
+
+/* 业务管理：费率分组标题 */
+.provider-detail-rate-group-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--padding-md);
+  color: var(--gray-9);
+  font-size: var(--font-form);
+  font-weight: 500;
+}
+
+.provider-detail-rate-header {
+  padding: 8px 0 4px;
+  font-size: var(--font-small);
+  color: var(--gray-6);
+  font-weight: 500;
+}
+
+/* 业务管理：费率空值 */
+.md-rate-empty {
+  color: var(--gray-4) !important;
+  font-size: var(--font-small);
+}
+/* ── 业务开通模块移动端适配 ──────────────────
+ * 390px 为设计基准；字体沿用全局 clamp 变量，430px 后停止放大。
+ * 间距、圆角与图标保持固定，固定区域限制在 430px 内容画布内。
+ */
+:is(.business-management-page, .onboarding-page, .application-detail-page, .merchant-detail-page) {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+:is(.business-management-page, .onboarding-page, .application-detail-page, .merchant-detail-page) .van-nav-bar--fixed {
+  right: 0;
+  left: 0;
+  width: 100%;
+  max-width: 430px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+:is(.business-management-page, .onboarding-page, .application-detail-page) .provider-action-bar,
+.merchant-detail-page .bottom-action-bar.is-fixed,
+.merchant-detail-page .merchant-store-action {
+  right: 0;
+  left: 0;
+  width: 100%;
+  max-width: 430px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+:is(.business-management-page, .onboarding-page) .van-popup--bottom {
+  right: 0;
+  left: 0;
+  width: 100%;
+  max-width: 430px;
+  max-height: 60vh;
+  max-height: 60dvh;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.business-management-page .van-popup--bottom {
+  overflow: hidden;
+}
+
+.business-management-page .bm-merchant-scroll {
+  max-height: calc(60dvh - 116px);
+  overscroll-behavior: contain;
+}
+
+.onboarding-step-name {
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 359px) {
+  .bm-capsule-tabs {
+    gap: 6px;
+  }
+
+  .bm-capsule-tab {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .onboarding-steps-card .onboarding-custom-steps {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .onboarding-custom-steps::before {
+    left: calc(8px + (100% - 16px) / 8 + 16px);
+    right: calc(8px + (100% - 16px) / 8 + 16px);
+  }
+
+  :is(.application-detail-page, .merchant-detail-page) :is(.application-detail-row, .merchant-detail-row) {
+    gap: 12px;
+  }
 }

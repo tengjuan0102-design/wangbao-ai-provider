@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { Button, Field, Form, NavBar } from "vant";
 import PreviewHome from "./components/preview-home.vue";
 import DesignStandard, { type StandardType } from "./components/design-standard.vue";
@@ -12,15 +12,338 @@ import SubordinateProviderForm from "./components/subordinate-provider-form.vue"
 import ProviderList, { type ProviderRecord } from "./components/provider-list.vue";
 import ProviderDetail from "./components/provider-detail.vue";
 import ProviderSearch from "./components/provider-search.vue";
+import AgreementViewer from "./components/agreement-viewer.vue";
+import BusinessManagement, { type AppOrder, type BusinessStatusTab } from "./components/business-management.vue";
+import MerchantDetail, { type MerchantDetailData } from "./components/merchant-detail.vue";
+import ApplicationDetail from "./components/application-detail.vue";
 import { RegionCascade } from "./components/region-cascade";
 import BusinessHoursPicker from "./components/business-hours-picker.vue";
 import PhotoUploader from "./components/photo-uploader.vue";
 import LucideIcon from "./components/lucide-icon.vue";
 import IndustryCascade from "./components/industry-cascade.vue";
 
-type Page = "home" | "standard" | "components" | "showcase" | "list" | "detail" | "onboarding" | "provider-list" | "provider-children" | "provider-search" | "provider-detail" | "provider-form" | "form";
+type Page = "home" | "standard" | "components" | "showcase" | "list" | "detail" | "onboarding" | "provider-list" | "provider-children" | "provider-search" | "provider-detail" | "provider-form" | "form" | "agreement" | "business-management" | "business-onboarding" | "business-detail" | "merchant-detail";
 
 const currentPage = ref<Page>("home");
+const agreementTitle = ref("");
+const agreementContent = ref("");
+const agreementBackTarget = ref<"onboarding" | "business-onboarding">("onboarding");
+const restoreOnboardingAfterAgreement = ref(false);
+const resumeBusinessApplication = ref(false);
+const lockBusinessServiceSelection = ref(false);
+const businessOnboardingMerchantId = ref<string>("");
+const selectedMerchant = ref<MerchantDetailData | null>(null);
+
+// ── 已提交申请数据（供详情页只读查看） ─────────
+const submittedFormData = ref<Record<string, unknown> | null>(null);
+const detailOrderId = ref("");
+const detailApplicationStatus = ref("待提交");
+const detailApplicationTime = ref("");
+const businessApplications = ref<AppOrder[]>([]);
+const activeBusinessApplicationId = ref("");
+const businessManagementTab = ref<BusinessStatusTab>("全部");
+
+const formatApplicationTime = () => {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+};
+
+const createPendingBusinessApplication = (data: Record<string, unknown>) => {
+  if (activeBusinessApplicationId.value) return;
+  const timestamp = Date.now();
+  const id = `SP${timestamp}`;
+  activeBusinessApplicationId.value = id;
+  businessApplications.value.unshift({
+    id,
+    merchantName: "待完善商户信息",
+    merchantId: businessOnboardingMerchantId.value || `M${timestamp}`,
+    serviceName: "待选择",
+    status: "待提交",
+    firstSubmitTime: formatApplicationTime(),
+    phone: String(data.operatorPhone ?? ""),
+    merchantSource: businessOnboardingMerchantId.value ? "existing" : "new",
+  });
+};
+
+const submitBusinessApplication = (data: Record<string, unknown>) => {
+  createPendingBusinessApplication(data);
+  const services = Array.isArray(data.activatedServices) ? data.activatedServices as Array<Record<string, unknown>> : [];
+  let order = businessApplications.value.find((item) => item.id === activeBusinessApplicationId.value);
+  if (!order) {
+    order = {
+      id: activeBusinessApplicationId.value,
+      merchantName: String(data.merchantName || data.storeName || "待完善商户信息"),
+      merchantId: String(data.merchantId || `M${Date.now()}`),
+      serviceName: "待选择",
+      status: "审核中",
+      firstSubmitTime: formatApplicationTime(),
+      phone: String(data.operatorPhone || data.storePhone || ""),
+      merchantSource: data.createsFirstStore === false ? "existing" : "new",
+    };
+    businessApplications.value.unshift(order);
+  }
+  const applicationServices = services.length ? services : [{ serviceName: "待选择" }];
+  const baseId = order.id;
+  applicationServices.forEach((service, index) => {
+    const target = index === 0 ? order! : {
+      ...order!,
+      id: `${baseId}-${index + 1}`,
+    };
+    target.merchantName = String(data.merchantName || data.storeName || "待完善商户信息");
+    target.serviceName = String(service.serviceName || "待选择");
+    target.phone = String(data.operatorPhone || data.storePhone || target.phone);
+    target.status = "审核中";
+    if (index > 0) businessApplications.value.unshift(target);
+  });
+  submittedFormData.value = {
+    ...data,
+    merchantId: order?.merchantId ?? "",
+    createsFirstStore: order?.merchantSource !== "existing",
+  };
+  detailOrderId.value = activeBusinessApplicationId.value;
+  detailApplicationStatus.value = "审核中";
+  detailApplicationTime.value = order?.firstSubmitTime ?? formatApplicationTime();
+  activeBusinessApplicationId.value = "";
+  businessOnboardingMerchantId.value = "";
+  currentPage.value = "business-management";
+};
+
+const viewMerchantDetail = (order: AppOrder) => {
+  selectedMerchant.value = {
+    id: order.merchantId,
+    merchantName: order.merchantName,
+    merchantShortName: order.merchantName.slice(0, 8),
+    merchantType: "个体商户",
+    merchantSubType: "",
+    industry: "零售业 — 便利店",
+    storeLocation: "广东省 深圳市 南山区",
+    storeAddress: "粤海街道深南大道9668号一层101铺",
+    storeName: order.merchantName,
+    storePhone: order.phone,
+    storeBusinessHours: "08:00 - 22:00",
+    legalName: "张老板",
+    legalPhone: order.phone,
+    settlementType: "对私非法人结算",
+    businessLicenseNumber: "92440300MA5F8X2K6P",
+    businessLicenseAddress: "深圳市南山区粤海街道深南大道9668号",
+    businessLicenseValidity: "长期有效",
+    legalIdType: "居民身份证",
+    legalId: "440305199001011234",
+    legalValidity: "2020-01-01 至 2040-01-01",
+    bankName: "中国工商银行深圳南山支行",
+    bankCardNumber: "6222 **** **** 8899",
+    settlementName: "李经理",
+    settlementId: "440305199202021234",
+    settlementValidity: "选择时间",
+    settlementStart: "2021-02-02",
+    settlementEnd: "2041-02-02",
+    legalStart: "2020-01-01",
+    legalEnd: "2040-01-01",
+    businessLicenseStart: "2022-06-18",
+    businessLicenseEnd: "",
+    subBranchFillMethod: "按所在地选择",
+    subBranchLocation: "广东省 深圳市 南山区",
+    subBranchName: "中国工商银行深圳南山支行",
+    subBranchCode: "102584000123",
+    activatedServices: [{
+      serviceId: order.id,
+      serviceName: order.serviceName,
+      category: "支付业务",
+      description: order.serviceName === "扫码支付(抖音)"
+        ? "为商户开通扫码支付服务，支持微信/支付宝/云闪付/抖音支付扫码收款，默认结算周期 D1（次日到账）"
+        : "为商户开通扫码支付服务，支持微信/支付宝/云闪付扫码收款，默认结算周期 D1（次日到账）",
+      accountFields: [
+        { label: "付呗 ID", value: "8978788" },
+        { label: "微信子商户号", value: "1900000109", verified: true },
+        { label: "支付宝子商户号", value: "2088123456789012", verified: false },
+      ],
+      rates: [
+        { name: "支付宝", value: "3.80", logo: "/icons/payment/alipay.svg" },
+        { name: "微信", value: "3.80", logo: "/icons/payment/wechat.svg" },
+        { name: "交易金额 ≤ 1000元", value: "3.80", child: true },
+        { name: "交易金额 > 1000元借记卡", value: "4.90", child: true },
+        { name: "交易金额 > 1000元贷记卡", value: "6.10", child: true },
+      ],
+      detailFields: [
+        { label: "申请单号", value: order.id },
+        { label: "开通时间", value: order.firstSubmitTime },
+      ],
+    }, {
+      serviceId: "marketing-1",
+      serviceName: "营销业务",
+      category: "营销服务",
+      detailFields: [
+        { label: "营销工具", value: "会员营销、优惠券、满减活动" },
+        { label: "适用门店", value: order.merchantName },
+        { label: "服务状态", value: "已启用" },
+        { label: "开通时间", value: order.firstSubmitTime },
+      ],
+    }],
+    createdAt: order.firstSubmitTime,
+    createdBy: "小李子",
+    businessLicensePhoto: {
+      license: [{ url: "/icons/upload-guides/business-license-good.png", status: "done" }],
+    },
+    legalPhotos: {
+      portrait: [{ url: "/icons/id-card-example-good.png", status: "done" }],
+      emblem: [{ url: "/icons/id-card-emblem-good.png", status: "done" }],
+    },
+    settlementIdPhotos: {
+      portrait: [{ url: "/icons/id-card-example-good.png", status: "done" }],
+      emblem: [{ url: "/icons/id-card-emblem-good.png", status: "done" }],
+    },
+    businessPermitPhoto: {
+      permit: [{ url: "/icons/upload-guides/account-permit-good.png", status: "done" }],
+    },
+    bankCardPhotos: {
+      "bank-card": [{ url: "/icons/upload-guides/bank-card-good.png", status: "done" }],
+    },
+    authorizationPhotos: {
+      authorization: [{ url: "/icons/upload-guides/authorization-good.png", status: "done" }],
+    },
+    handheldAuthPhoto: {
+      "handheld-auth": [{ url: "/icons/upload-guides/handheld-id.png", status: "done" }],
+    },
+    corpBusinessPermitPhoto: {
+      permit: [{ url: "/icons/upload-guides/account-permit-good.png", status: "done" }],
+    },
+  };
+  currentPage.value = "merchant-detail";
+};
+
+const createMockApplicationDetail = (order: AppOrder): Record<string, unknown> => {
+  const paymentRates = [
+    { name: "支付宝", value: "3.80", logo: "/icons/payment/alipay.svg", child: false },
+    { name: "微信", value: "3.80", logo: "/icons/payment/wechat.svg", child: false },
+    { name: "云闪付（交易金额 ≤ 1000元）", value: "3.80", logo: "/icons/payment/unionpay.svg", child: true },
+    { name: "云闪付（交易金额 > 1000元）借记卡", value: "4.90", logo: "/icons/payment/unionpay.svg", child: true },
+    { name: "云闪付（交易金额 > 1000元）贷记卡", value: "6.10", logo: "/icons/payment/unionpay.svg", child: true },
+  ];
+  const serviceMap: Record<string, { id: string; name: string; category: string; description?: string }> = {
+    "扫码支付": { id: "sp-1", name: "扫码支付", category: "支付业务", description: "为商户开通扫码支付服务，支持微信/支付宝/云闪付扫码收款，默认结算周期 D1（次日到账）" },
+    "扫码支付(抖音)": { id: "sp-2", name: "扫码支付(抖音)", category: "支付业务", description: "为商户开通扫码支付服务，支持微信/支付宝/云闪付/抖音支付扫码收款，默认结算周期 D1（次日到账）" },
+    "会员营销": { id: "sp-3", name: "会员营销", category: "营销业务" },
+  };
+  const service = serviceMap[order.serviceName] ?? { id: "sp-1", name: order.serviceName || "扫码支付", category: "业务服务" };
+  const activatedService = service.id === "sp-1"
+    ? { serviceId: service.id, serviceName: service.name, category: service.category, description: service.description, rates: paymentRates }
+    : service.id === "sp-2"
+      ? { serviceId: service.id, serviceName: service.name, category: service.category, description: service.description, rates: [{ name: "抖音支付", value: "3.80", logo: "/icons/payment/douyin.svg", child: false }] }
+      : { serviceId: service.id, serviceName: service.name, category: service.category, detailFields: [{ label: "服务状态", value: "已配置" }] };
+  return {
+    merchantId: order.merchantId,
+    createsFirstStore: order.merchantSource !== "existing",
+    failureReason: order.status === "开通失败" ? "营业执照照片不清晰，请重新上传清晰、完整的证件照片" : "",
+    operatorPhone: order.phone,
+    merchantType: "个体商户",
+    merchantSubType: "",
+    industry: "零售业 — 便利店",
+    storeLocation: "广东省 深圳市 南山区",
+    storeAddress: "粤海街道深南大道9668号一层101铺",
+    businessLicenseNumber: "92440300MA5F8X2K6P",
+    businessLicenseAddress: "深圳市南山区粤海街道深南大道9668号",
+    businessLicenseValidity: "长期有效",
+    businessLicenseStart: "2022-06-18",
+    businessLicenseEnd: "",
+    merchantName: order.merchantName,
+    merchantShortName: order.merchantName.replace(/深圳市|南山区|福田区|宝安区|龙华区|罗湖区|龙岗区/g, "").slice(0, 10),
+    legalIdType: "居民身份证",
+    legalName: "张老板",
+    legalId: "440305199001011234",
+    legalValidity: "选择时间",
+    legalStart: "2020-01-01",
+    legalEnd: "2040-01-01",
+    legalPhone: order.phone,
+    storeName: order.merchantName,
+    storePhone: order.phone,
+    storeBusinessHours: "08:00 - 22:00",
+    settlementType: "对私非法人结算",
+    settlementName: "李经理",
+    settlementId: "440305199202021234",
+    settlementValidity: "选择时间",
+    settlementStart: "2021-02-02",
+    settlementEnd: "2041-02-02",
+    bankCardNumber: "6222 **** **** 8899",
+    bankName: "中国工商银行",
+    subBranchFillMethod: "按所在地选择",
+    subBranchLocation: "广东省 深圳市 南山区",
+    subBranchName: "中国工商银行深圳南山支行",
+    subBranchCode: "102584000123",
+    businessLicensePhoto: {
+      license: [{ url: "/icons/upload-guides/business-license-good.png", status: "done" }],
+    },
+    legalPhotos: {
+      portrait: [{ url: "/icons/id-card-example-good.png", status: "done" }],
+      emblem: [{ url: "/icons/id-card-emblem-good.png", status: "done" }],
+    },
+    storefrontPhotos: {
+      storefront: [{ url: "/icons/upload-guides/storefront.png", status: "done" }],
+    },
+    cashierPhotos: {
+      cashier: [{ url: "/icons/upload-guides/cashier.png", status: "done" }],
+    },
+    environmentPhotos: {
+      environment: [{ url: "/icons/upload-guides/store-environment.png", status: "done" }],
+    },
+    settlementIdPhotos: {
+      portrait: [{ url: "/icons/id-card-example-good.png", status: "done" }],
+      emblem: [{ url: "/icons/id-card-emblem-good.png", status: "done" }],
+    },
+    businessPermitPhoto: {
+      permit: [{ url: "/icons/upload-guides/account-permit-good.png", status: "done" }],
+    },
+    bankCardPhotos: {
+      "bank-card": [{ url: "/icons/upload-guides/bank-card-good.png", status: "done" }],
+    },
+    authorizationPhotos: {
+      authorization: [{ url: "/icons/upload-guides/authorization-good.png", status: "done" }],
+    },
+    handheldAuthPhoto: {
+      "handheld-auth": [{ url: "/icons/upload-guides/handheld-id.png", status: "done" }],
+    },
+    activatedServices: [activatedService],
+    selectedServices: [service.id],
+    rates: activatedService.rates ?? [],
+    agreementChecked: true,
+    // 审核失败代表四步曾完整提交；修改时保留全量信息并定位到错误所在步骤。
+    draftStep: order.status === "开通失败" ? 2 : 0,
+    completedSteps: order.status === "开通失败" ? [0, 1, 2, 3] : [],
+  };
+};
+
+const openBusinessApplication = (order: AppOrder) => {
+  if (order.status === "待提交") {
+    lockBusinessServiceSelection.value = false;
+    activeBusinessApplicationId.value = order.id;
+    businessOnboardingMerchantId.value = "";
+    resumeBusinessApplication.value = true;
+    const isCurrentDraft = businessApplications.value.some((item) => item.id === order.id);
+    restoreOnboardingAfterAgreement.value = isCurrentDraft;
+    submittedFormData.value = isCurrentDraft ? null : createMockApplicationDetail(order);
+    currentPage.value = "business-onboarding";
+    return;
+  }
+  detailOrderId.value = order.id;
+  detailApplicationStatus.value = order.status;
+  detailApplicationTime.value = order.firstSubmitTime;
+  submittedFormData.value = createMockApplicationDetail(order);
+  currentPage.value = "business-detail";
+};
+
+// mock 商户已开通服务包映射
+const merchantActivatedServices: Record<string, string[]> = {
+  M20260703003: ["sp-1"],
+  M20260708008: ["sp-3"],
+  M20260801013: ["sp-1", "sp-3"],
+  M20260806018: ["sp-1"],
+  M20260811023: ["sp-1", "sp-6"],
+};
+
+const businessOnboardingActivatedServices = computed(() => {
+  if (!businessOnboardingMerchantId.value) return [];
+  return merchantActivatedServices[businessOnboardingMerchantId.value] ?? [];
+});
 const standardType = ref<StandardType>("color");
 const showcaseType = ref<ShowcaseType>("display");
 const selectedStore = ref<StoreRecord | null>(null);
@@ -187,8 +510,9 @@ const saveStore = () => {
     :on-open-form="() => openForm('home')"
     :on-open-list="() => (currentPage = 'list')"
     :on-open-detail="() => { selectedStore = null; currentPage = 'detail'; }"
-    :on-open-onboarding="() => (currentPage = 'onboarding')"
+    :on-open-onboarding="() => { restoreOnboardingAfterAgreement = false; currentPage = 'onboarding'; }"
     :on-open-provider="() => (currentPage = 'provider-list')"
+    :on-open-business-management="() => (currentPage = 'business-management')"
   />
 
   <DesignStandard
@@ -224,7 +548,78 @@ const saveStore = () => {
 
   <MerchantOnboarding
     v-else-if="currentPage === 'onboarding'"
+    :restore-session-draft="restoreOnboardingAfterAgreement"
     :on-back="() => (currentPage = 'home')"
+    :on-view-agreement="(title: string, content: string) => { restoreOnboardingAfterAgreement = true; agreementTitle = title; agreementContent = content; agreementBackTarget = 'onboarding'; currentPage = 'agreement'; }"
+  />
+
+  <BusinessManagement
+    v-else-if="currentPage === 'business-management'"
+    :on-back="() => { businessManagementTab = '全部'; currentPage = 'home'; }"
+    :extra-orders="businessApplications"
+    :initial-status-tab="businessManagementTab"
+    :on-status-tab-change="(tab: BusinessStatusTab) => (businessManagementTab = tab)"
+    :on-new-merchant-onboarding="() => { lockBusinessServiceSelection = false; resumeBusinessApplication = false; submittedFormData = null; restoreOnboardingAfterAgreement = false; activeBusinessApplicationId = ''; businessOnboardingMerchantId = ''; currentPage = 'business-onboarding'; }"
+    :on-existing-merchant-onboarding="(merchantId: string) => { lockBusinessServiceSelection = false; resumeBusinessApplication = false; submittedFormData = null; restoreOnboardingAfterAgreement = false; activeBusinessApplicationId = ''; businessOnboardingMerchantId = merchantId; currentPage = 'business-onboarding'; }"
+    :on-existing-merchant-catalog="() => (currentPage = 'business-onboarding')"
+    :on-view-application-detail="openBusinessApplication"
+    :on-delete-application="(order: AppOrder) => {
+      businessApplications = businessApplications.filter((item) => item.id !== order.id);
+      if (activeBusinessApplicationId === order.id) activeBusinessApplicationId = '';
+      try { localStorage.removeItem('wangbao-merchant-onboarding-draft'); } catch { /* ignore */ }
+    }"
+    :on-view-merchant-detail="viewMerchantDetail"
+  />  <MerchantOnboarding
+    v-else-if="currentPage === 'business-onboarding'"
+    :restore-session-draft="restoreOnboardingAfterAgreement"
+    :resume-application="resumeBusinessApplication"
+    :lock-service-selection="lockBusinessServiceSelection"
+    :preview-data="submittedFormData"
+    :on-back="() => { businessOnboardingMerchantId = ''; currentPage = 'business-management'; }"
+    :on-view-agreement="(title: string, content: string) => { restoreOnboardingAfterAgreement = true; agreementTitle = title; agreementContent = content; agreementBackTarget = 'business-onboarding'; currentPage = 'agreement'; }"
+    :initial-merchant-id="businessOnboardingMerchantId"
+    :initial-activated-services="businessOnboardingActivatedServices"
+    :on-step-one-created="createPendingBusinessApplication"
+    :on-submit="submitBusinessApplication"
+  />
+
+  <ApplicationDetail
+    v-else-if="currentPage === 'business-detail'"
+    :order-id="detailOrderId"
+    :status="detailApplicationStatus"
+    :submit-time="detailApplicationTime"
+    :data="submittedFormData"
+    :on-edit="() => {
+      activeBusinessApplicationId = detailOrderId;
+      resumeBusinessApplication = true;
+      lockBusinessServiceSelection = true;
+      restoreOnboardingAfterAgreement = false;
+      currentPage = 'business-onboarding';
+    }"
+    :on-back="() => { submittedFormData = null; detailOrderId = ''; currentPage = 'business-management'; }"
+  />
+
+  <AgreementViewer
+    v-else-if="currentPage === 'agreement'"
+    :title="agreementTitle"
+    :content="agreementContent"
+    :on-back="() => (currentPage = agreementBackTarget)"
+  />
+
+  <MerchantDetail
+    v-else-if="currentPage === 'merchant-detail' && selectedMerchant"
+    :merchant="selectedMerchant"
+    initial-tab="business"
+    :on-open-business="() => {
+      lockBusinessServiceSelection = false;
+      resumeBusinessApplication = false;
+      submittedFormData = null;
+      restoreOnboardingAfterAgreement = false;
+      activeBusinessApplicationId = '';
+      businessOnboardingMerchantId = selectedMerchant?.id || '';
+      currentPage = 'business-onboarding';
+    }"
+    :on-back="() => { selectedMerchant = null; currentPage = 'business-management'; }"
   />
 
   <ProviderList
@@ -292,7 +687,7 @@ const saveStore = () => {
     <Form class="store-form" @submit="saveStore">
       <section class="form-card">
         <Field v-model="storeName" label="门店名称" placeholder="请输入门店名称" />
-        <Field v-model="region" label="门店所在地" placeholder="请选择所在地区" readonly @click="regionOpen = true">
+        <Field v-model="region" label="经营地区" placeholder="请选择所在地区" readonly @click="regionOpen = true">
           <template #right-icon><LucideIcon name="chevron-right" :size="20" /></template>
         </Field>
         <Field v-model="address" label="详细地址" placeholder="请输入街道、门牌号等" />

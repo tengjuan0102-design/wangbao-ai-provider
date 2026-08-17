@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Popup } from "vant";
 import LucideIcon from "./lucide-icon.vue";
+import type { LucideIconName } from "./lucide-icon.vue";
 
-type SelectOption = string | { label: string; value: string };
+type SelectOption = string | { label: string; value: string; description?: string; icon?: LucideIconName };
 
 const props = withDefaults(
   defineProps<{
@@ -28,6 +29,10 @@ const optionLabel = (option: SelectOption) =>
   typeof option === "string" ? option : option.label;
 const optionValue = (option: SelectOption) =>
   typeof option === "string" ? option : option.value;
+const optionDescription = (option: SelectOption) =>
+  typeof option === "string" ? "" : option.description ?? "";
+const optionIcon = (option: SelectOption) =>
+  typeof option === "string" ? undefined : option.icon;
 
 const close = () => emit("update:show", false);
 const selectOption = (option: SelectOption) => {
@@ -59,15 +64,19 @@ const selectOption = (option: SelectOption) => {
         :key="optionValue(option)"
         type="button"
         class="list-select-option"
-        :class="{ selected: props.modelValue === optionValue(option) }"
+        :class="{ selected: props.modelValue === optionValue(option), 'has-detail': optionDescription(option) || optionIcon(option) }"
         @click="selectOption(option)"
       >
-        <span>{{ optionLabel(option) }}</span>
+        <span v-if="optionIcon(option)" class="list-select-option-icon"><LucideIcon :name="optionIcon(option)!" :size="28" :stroke-width="1.8" /></span>
+        <span class="list-select-option-content">
+          <strong>{{ optionLabel(option) }}</strong>
+          <small v-if="optionDescription(option)">{{ optionDescription(option) }}</small>
+        </span>
         <LucideIcon
-          v-if="props.modelValue === optionValue(option)"
-          name="check"
-          :size="22"
-          :stroke-width="2.5"
+          v-if="optionDescription(option) || optionIcon(option) || props.modelValue === optionValue(option)"
+          :name="props.modelValue === optionValue(option) ? 'check' : 'chevron-right'"
+          :size="20"
+          :stroke-width="2"
         />
       </button>
     </div>

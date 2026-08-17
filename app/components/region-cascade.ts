@@ -258,7 +258,7 @@ export const RegionCascade = defineComponent({
     const selectDistrict = (district: string) => {
       if (!selectedProvince.value || !selectedCity.value) return;
       props.onConfirm?.(
-        `${selectedProvince.value.name} · ${selectedCity.value.name} · ${district}`,
+        `${selectedProvince.value.name}·${selectedCity.value.name}·${district}`,
       );
       close();
     };

@@ -8,7 +8,8 @@ const props = withDefaults(defineProps<{
   mode: string;
   start: string;
   end: string;
-}>(), { label: "有效期" });
+  hideBottomLine?: boolean;
+}>(), { label: "有效期", hideBottomLine: false });
 
 const emit = defineEmits<{
   "update:mode": [value: string];
@@ -47,7 +48,7 @@ const confirmDate = ({ selectedValues }: { selectedValues: string[] }) => {
 </script>
 
 <template>
-  <div class="validity-period-field">
+  <div class="validity-period-field" :class="{ 'hide-bottom-line': props.hideBottomLine }">
     <Field :label="props.label" class="validity-mode-field">
       <template #input>
         <RadioGroup :model-value="props.mode" direction="horizontal" @update:model-value="updateMode">
