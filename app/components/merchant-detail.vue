@@ -10,7 +10,13 @@ export type ActivatedService = {
   serviceName: string;
   category: string;
   description?: string;
-  accountFields?: Array<{ label: string; value: string; verified?: boolean }>;
+  accountFields?: Array<{
+    label: string;
+    value: string;
+    platform?: "wechat" | "alipay";
+    authStatus?: "待提交" | "审核中" | "待联系人确认" | "待认证" | "待授权" | "认证驳回" | "认证通过";
+    syncQuery?: boolean;
+  }>;
   rates?: Array<{ name: string; value: string; logo?: string; child?: boolean }>;
   detailFields?: Array<{ label: string; value: string }>;
 };
@@ -51,6 +57,12 @@ const props = defineProps<{
   initialTab?: "basic" | "qualification" | "business";
   onEdit?: () => void;
   onOpenBusiness?: () => void;
+  onOpenCertification?: (payload: {
+    platform: "wechat" | "alipay";
+    subMerchantNo: string;
+    status: NonNullable<ActivatedService["accountFields"]>[number]["authStatus"];
+    serviceName: string;
+  }) => void;
 }>();
 
 const activeTab = ref(props.initialTab ?? "basic");
@@ -71,6 +83,40 @@ const toggleService = (serviceId: string) => {
   expandedServices.value = next;
 };
 const isExpanded = (serviceId: string) => expandedServices.value.has(serviceId);
+const authStatusClass = (status: NonNullable<ActivatedService["accountFields"]>[number]["authStatus"]) => ({
+  "待提交": "is-gray",
+  "审核中": "is-warning",
+  "待联系人确认": "is-warning",
+  "待认证": "is-warning",
+  "待授权": "is-warning",
+  "认证驳回": "is-danger",
+  "认证通过": "is-success",
+}[status || "待提交"]);
+const openCertification = (field: NonNullable<ActivatedService["accountFields"]>[number], service: ActivatedService) => {
+  if (!field.platform || !field.authStatus) return;
+  props.onOpenCertification?.({
+    platform: field.platform,
+    subMerchantNo: field.value,
+    status: field.authStatus,
+    serviceName: service.serviceName,
+  });
+};
+const subMerchantQueryCounts = new WeakMap<object, number>();
+const querySubMerchantNo = (field: NonNullable<ActivatedService["accountFields"]>[number]) => {
+  const queryCount = (subMerchantQueryCounts.get(field) ?? 0) + 1;
+  subMerchantQueryCounts.set(field, queryCount);
+  showToast({ message: "正在查询...", duration: 600 });
+
+  window.setTimeout(() => {
+    if (queryCount === 1) {
+      showToast("没有查询到相关信息");
+      return;
+    }
+
+    field.value = "DY202608200001";
+    showToast("查询成功");
+  }, 650);
+};
 
 // ── 支付类费率格式化 ──────────────────────────
 const groupedRates = (rates: ActivatedService["rates"]) => {
@@ -314,13 +360,31 @@ const merchantStores = computed(() => [
                 </template>
                 <div v-if="service.rates?.length && service.accountFields?.length" class="merchant-service-divider"></div>
                 <template v-if="service.accountFields && service.accountFields.length">
-                  <div v-for="field in service.accountFields" :key="field.label" class="merchant-detail-row">
+                  <div
+                    v-for="field in service.accountFields"
+                    :key="field.label"
+                    class="merchant-detail-row merchant-account-row"
+                    :class="{ 'is-clickable': field.platform && field.authStatus }"
+                    :role="field.platform && field.authStatus ? 'button' : undefined"
+                    :tabindex="field.platform && field.authStatus ? 0 : undefined"
+                    @click="openCertification(field, service)"
+                    @keydown.enter="openCertification(field, service)"
+                  >
                     <span>{{ field.label }}</span>
                     <strong class="merchant-account-value">
                       {{ field.value || "—" }}
-                      <Tag v-if="field.verified !== undefined" :type="field.verified ? 'primary' : 'default'" :class="{ 'van-tag--gray': !field.verified }">
-                        {{ field.verified ? "已实名" : "未实名" }}
+                      <button
+                        v-if="field.syncQuery && (!field.value || field.value === '--' || field.value === '—')"
+                        type="button"
+                        class="merchant-account-query"
+                        @click.stop="querySubMerchantNo(field)"
+                      >
+                        重新查询
+                      </button>
+                      <Tag v-if="field.authStatus" :class="['merchant-auth-status', authStatusClass(field.authStatus)]">
+                        {{ field.authStatus }}
                       </Tag>
+                      <LucideIcon v-if="field.platform && field.authStatus" name="chevron-right" :size="16" />
                     </strong>
                   </div>
                 </template>
@@ -364,7 +428,7 @@ const merchantStores = computed(() => [
       v-if="activeSection === 'merchant'"
       :items="[
         { key: 'edit', label: '修改信息', icon: 'pencil' },
-        { key: 'open-business', label: '开通新业务', icon: 'circle-dollar-sign' },
+        { key: 'open-business', label: '开通新业务', icon: 'package-plus' },
       ]"
       @action="handleBottomAction"
     />
@@ -372,8 +436,34 @@ const merchantStores = computed(() => [
 </template>
 
 <style scoped>
-.merchant-detail-page { --merchant-label-width: 104px; min-height: 100vh; background: #f8f9fa; }
-.merchant-detail-content { padding: 12px 12px calc(90px + env(safe-area-inset-bottom)); }
+.merchant-detail-page {
+  --merchant-label-width: 104px;
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f8f9fa;
+}
+.merchant-detail-content {
+  position: fixed;
+  z-index: 1;
+  top: 46px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  max-width: 430px;
+  min-height: 0;
+  margin-right: auto;
+  margin-left: auto;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  padding: 12px 12px calc(102px + env(safe-area-inset-bottom));
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
 .merchant-detail-card { padding: 14px; background: #fff; border-radius: 12px; }
 .merchant-primary-tabs { display: flex; align-items: stretch; gap: 28px; height: 46px; }
 .merchant-primary-tabs button { position: relative; padding: 0; border: 0; background: transparent; color: #475467; font: inherit; font-size: var(--font-title); font-weight: 400; }
@@ -387,8 +477,15 @@ const merchantStores = computed(() => [
 .merchant-service-summary { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; padding-right: 12px; text-align: left; }
 .merchant-service-description { color: #667085; font-size: var(--font-small); font-weight: 400; line-height: 1.7; }
 .merchant-account-value { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
-.merchant-account-value .van-tag--primary { color: #4699f9; }
-.merchant-account-value .van-tag--gray { color: #667085; }
+.merchant-account-row.is-clickable { cursor: pointer; }
+.merchant-account-row.is-clickable:active { opacity: .72; }
+.merchant-account-query { flex: none; padding: 0; border: 0; background: transparent; color: #f04144; font: inherit; font-size: var(--font-small); line-height: 1.5; white-space: nowrap; }
+.merchant-account-query:active { opacity: .65; }
+.merchant-auth-status { border: 0; font-size: 12px; font-weight: 400; }
+.merchant-auth-status.is-gray { background: #f2f4f7; color: #667085; }
+.merchant-auth-status.is-warning { background: #fff6e5; color: #f59a00; }
+.merchant-auth-status.is-danger { background: #fff1f1; color: #f04144; }
+.merchant-auth-status.is-success { background: #ecfdf3; color: #12b76a; }
 .merchant-service-body { margin-top: 12px; }
 .merchant-service-divider { margin: 6px 0; border-top: var(--hairline-width) solid #eceff3; }
 .merchant-detail-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; min-height: 39px; padding: 8px 0; font-size: var(--font-form); line-height: 1.5; }

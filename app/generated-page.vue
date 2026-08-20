@@ -14,6 +14,7 @@ import ProviderDetail from "./components/provider-detail.vue";
 import ProviderSearch from "./components/provider-search.vue";
 import AgreementViewer from "./components/agreement-viewer.vue";
 import BusinessManagement, { type AppOrder, type BusinessStatusTab } from "./components/business-management.vue";
+import RealnameManagement, { type RealnameDirectEntry } from "./components/realname-management.vue";
 import MerchantDetail, { type MerchantDetailData } from "./components/merchant-detail.vue";
 import ApplicationDetail from "./components/application-detail.vue";
 import { RegionCascade } from "./components/region-cascade";
@@ -22,7 +23,7 @@ import PhotoUploader from "./components/photo-uploader.vue";
 import LucideIcon from "./components/lucide-icon.vue";
 import IndustryCascade from "./components/industry-cascade.vue";
 
-type Page = "home" | "standard" | "components" | "showcase" | "list" | "detail" | "onboarding" | "provider-list" | "provider-children" | "provider-search" | "provider-detail" | "provider-form" | "form" | "agreement" | "business-management" | "business-onboarding" | "business-detail" | "merchant-detail";
+type Page = "home" | "standard" | "components" | "showcase" | "list" | "detail" | "onboarding" | "provider-list" | "provider-children" | "provider-search" | "provider-detail" | "provider-form" | "form" | "agreement" | "realname-management" | "business-management" | "business-onboarding" | "business-detail" | "merchant-detail";
 
 const currentPage = ref<Page>("home");
 const agreementTitle = ref("");
@@ -33,6 +34,10 @@ const resumeBusinessApplication = ref(false);
 const lockBusinessServiceSelection = ref(false);
 const businessOnboardingMerchantId = ref<string>("");
 const selectedMerchant = ref<MerchantDetailData | null>(null);
+const merchantDetailBackTarget = ref<"home" | "business-management">("business-management");
+const merchantDetailInitialTab = ref<"basic" | "business">("business");
+const realnameDirectEntry = ref<RealnameDirectEntry | null>(null);
+const realnameBackTarget = ref<"home" | "merchant-detail">("home");
 
 // ── 已提交申请数据（供详情页只读查看） ─────────
 const submittedFormData = ref<Record<string, unknown> | null>(null);
@@ -109,7 +114,13 @@ const submitBusinessApplication = (data: Record<string, unknown>) => {
   currentPage.value = "business-management";
 };
 
-const viewMerchantDetail = (order: AppOrder) => {
+const viewMerchantDetail = (
+  order: AppOrder,
+  backTarget: "home" | "business-management" = "business-management",
+  initialTab: "basic" | "business" = "business",
+) => {
+  merchantDetailBackTarget.value = backTarget;
+  merchantDetailInitialTab.value = initialTab;
   selectedMerchant.value = {
     id: order.merchantId,
     merchantName: order.merchantName,
@@ -155,8 +166,9 @@ const viewMerchantDetail = (order: AppOrder) => {
         : "为商户开通扫码支付服务，支持微信/支付宝/云闪付扫码收款，默认结算周期 D1（次日到账）",
       accountFields: [
         { label: "付呗 ID", value: "8978788" },
-        { label: "微信子商户号", value: "1900000109", verified: true },
-        { label: "支付宝子商户号", value: "2088123456789012", verified: false },
+        { label: "微信子商户号", value: "1900000109", platform: "wechat", authStatus: "认证通过" },
+        { label: "支付宝子商户号", value: "2088123456789012", platform: "alipay", authStatus: "待联系人确认" },
+        { label: "抖音子商户号", value: "--", syncQuery: true },
       ],
       rates: [
         { name: "支付宝", value: "3.80", logo: "/icons/payment/alipay.svg" },
@@ -170,13 +182,11 @@ const viewMerchantDetail = (order: AppOrder) => {
         { label: "开通时间", value: order.firstSubmitTime },
       ],
     }, {
-      serviceId: "marketing-1",
-      serviceName: "营销业务",
-      category: "营销服务",
+      serviceId: "douyin-buy-1",
+      serviceName: "抖音买单",
+      category: "抖音业务",
+      description: "顾客使用抖音扫码买单，可使用代金券抵扣并在线支付尾款；支付笔数越多，可获得更多平台流量激励。",
       detailFields: [
-        { label: "营销工具", value: "会员营销、优惠券、满减活动" },
-        { label: "适用门店", value: order.merchantName },
-        { label: "服务状态", value: "已启用" },
         { label: "开通时间", value: order.firstSubmitTime },
       ],
     }],
@@ -349,7 +359,7 @@ const showcaseType = ref<ShowcaseType>("display");
 const selectedStore = ref<StoreRecord | null>(null);
 const selectedProvider = ref<ProviderRecord | null>(null);
 const selectedParentProvider = ref<ProviderRecord | null>(null);
-const providerDetailBackTarget = ref<"provider-list" | "provider-children">("provider-list");
+const providerDetailBackTarget = ref<"home" | "provider-list" | "provider-children">("provider-list");
 const providerSearchBackTarget = ref<"provider-list" | "provider-children">("provider-list");
 const providerSearchItems = ref<ProviderRecord[]>([]);
 const formBackTarget = ref<"home" | "list">("home");
@@ -510,9 +520,26 @@ const saveStore = () => {
     :on-open-form="() => openForm('home')"
     :on-open-list="() => (currentPage = 'list')"
     :on-open-detail="() => { selectedStore = null; currentPage = 'detail'; }"
+    :on-open-merchant-detail="() => viewMerchantDetail({
+      id: 'SP20260810005',
+      merchantName: '深圳市南山区旺旺便利店',
+      merchantId: 'M20260701001',
+      serviceName: '扫码支付',
+      status: '开通成功',
+      firstSubmitTime: '2026-08-10 10:30:00',
+      phone: '13800138001',
+      merchantSource: 'existing'
+    }, 'home', 'basic')"
     :on-open-onboarding="() => { restoreOnboardingAfterAgreement = false; currentPage = 'onboarding'; }"
     :on-open-provider="() => (currentPage = 'provider-list')"
+    :on-open-realname="() => { realnameDirectEntry = null; realnameBackTarget = 'home'; currentPage = 'realname-management'; }"
     :on-open-business-management="() => (currentPage = 'business-management')"
+  />
+
+  <RealnameManagement
+    v-else-if="currentPage === 'realname-management'"
+    :direct-entry="realnameDirectEntry"
+    :on-back="() => { currentPage = realnameBackTarget; realnameDirectEntry = null; }"
   />
 
   <DesignStandard
@@ -609,7 +636,7 @@ const saveStore = () => {
   <MerchantDetail
     v-else-if="currentPage === 'merchant-detail' && selectedMerchant"
     :merchant="selectedMerchant"
-    initial-tab="business"
+    :initial-tab="merchantDetailInitialTab"
     :on-open-business="() => {
       lockBusinessServiceSelection = false;
       resumeBusinessApplication = false;
@@ -619,7 +646,20 @@ const saveStore = () => {
       businessOnboardingMerchantId = selectedMerchant?.id || '';
       currentPage = 'business-onboarding';
     }"
-    :on-back="() => { selectedMerchant = null; currentPage = 'business-management'; }"
+    :on-open-certification="(entry) => {
+      realnameDirectEntry = {
+        id: selectedMerchant?.id || '',
+        name: selectedMerchant?.merchantName || '',
+        phone: selectedMerchant?.legalPhone || '',
+        serviceName: entry.serviceName,
+        platform: entry.platform,
+        subMerchantNo: entry.subMerchantNo,
+        status: entry.status || '待提交',
+      };
+      realnameBackTarget = 'merchant-detail';
+      currentPage = 'realname-management';
+    }"
+    :on-back="() => { selectedMerchant = null; currentPage = merchantDetailBackTarget; }"
   />
 
   <ProviderList

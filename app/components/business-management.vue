@@ -242,7 +242,7 @@ const loadMore = () => {
   displayCount.value += pageSize;
 };
 
-const pageTitle = "业务开通管理";
+const pageTitle = "业务开通";
 </script>
 
 <template>
@@ -413,8 +413,7 @@ const pageTitle = "业务开通管理";
       <div class="bm-sign-body">
         <p class="bm-sign-desc">请使用微信扫描下方二维码完成签约</p>
         <div class="bm-sign-qr-placeholder">
-          <LucideIcon name="qr-code" :size="80" />
-          <span>签约二维码</span>
+          <img src="/icons/realname/confirmation-qr-placeholder.png" alt="签约二维码示例" />
         </div>
         <div class="bm-sign-link-row">
           <span class="bm-sign-link-text">{{ signLink }}</span>

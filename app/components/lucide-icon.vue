@@ -1,5 +1,5 @@
 <script lang="ts">
-export type LucideIconName = "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down" | "check" | "x" | "info" | "pencil" | "percent" | "file-lock-2" | "map-pin" | "search" | "store" | "building-2" | "house" | "camera" | "shopping-cart" | "user-plus" | "network" | "server" | "shuffle" | "stamp" | "circle-dollar-sign" | "message-circle" | "credit-card" | "music-2" | "summary";
+export type LucideIconName = "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down" | "check" | "x" | "info" | "circle-help" | "pencil" | "percent" | "file-lock-2" | "map-pin" | "search" | "store" | "building-2" | "house" | "camera" | "shopping-cart" | "user-plus" | "network" | "server" | "shuffle" | "stamp" | "circle-dollar-sign" | "package-plus" | "message-circle" | "credit-card" | "music-2" | "summary";
 </script>
 
 <script setup lang="ts">
@@ -15,6 +15,7 @@ withDefaults(defineProps<{ name: LucideIconName; size?: number | string; strokeW
     <path v-else-if="name === 'check'" d="m20 6-11 11-5-5" />
     <template v-else-if="name === 'x'"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></template>
     <template v-else-if="name === 'info'"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></template>
+    <template v-else-if="name === 'circle-help'"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 2-3 4" /><path d="M12 18h.01" /></template>
     <template v-else-if="name === 'pencil'"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></template>
     <template v-else-if="name === 'percent'"><line x1="19" x2="5" y1="5" y2="19" /><circle cx="6.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></template>
     <template v-else-if="name === 'file-lock-2'"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5Z" /><polyline points="14 2 14 8 20 8" /><rect x="8" y="13" width="8" height="6" rx="1" /><path d="M10 13v-1a2 2 0 0 1 4 0v1" /></template>
@@ -30,6 +31,14 @@ withDefaults(defineProps<{ name: LucideIconName; size?: number | string; strokeW
     <template v-else-if="name === 'server'"><rect x="3" y="3" width="18" height="7" rx="2" /><rect x="3" y="14" width="18" height="7" rx="2" /><path d="M7 6h.01M7 17h.01" /></template>
     <template v-else-if="name === 'shuffle'"><path d="m16 3 4 4-4 4" /><path d="M4 7h4c5 0 5 10 10 10h2" /><path d="m16 21 4-4-4-4" /><path d="M4 17h4c1.4 0 2.4-.8 3.2-1.8" /></template>
     <template v-else-if="name === 'circle-dollar-sign'"><circle cx="12" cy="12" r="10" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 18V6" /></template>
+    <template v-else-if="name === 'package-plus'">
+      <path d="M12 22V12" />
+      <path d="M16 17h6" />
+      <path d="M19 14v6" />
+      <path d="M21 10.535V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.675-.955" />
+      <path d="M3.29 7 12 12l8.71-5" />
+      <path d="m7.5 4.27 8.997 5.148" />
+    </template>
     <template v-else-if="name === 'message-circle'"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A8 8 0 1 1 21 15Z" /><path d="M8 11h.01M12 11h.01M16 11h.01" /></template>
     <template v-else-if="name === 'credit-card'"><rect width="20" height="14" x="2" y="5" rx="2" /><path d="M2 10h20M6 15h2" /></template>
     <template v-else-if="name === 'music-2'"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></template>

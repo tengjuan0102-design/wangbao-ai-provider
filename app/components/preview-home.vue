@@ -10,8 +10,10 @@ const props = defineProps<{
   onOpenForm: () => void;
   onOpenList: () => void;
   onOpenDetail: () => void;
+  onOpenMerchantDetail: () => void;
   onOpenOnboarding: () => void;
   onOpenProvider: () => void;
+  onOpenRealname: () => void;
   onOpenBusinessManagement: () => void;
   onOpenStandard: (type: StandardType) => void;
   onOpenShowcase: (type: ShowcaseType) => void;
@@ -31,6 +33,10 @@ const standardLinks: Array<{ label: string; type: StandardType }> = [
   { label: "字号", type: "typography" },
   { label: "间距圆角", type: "spacing" },
   { label: "移动端适配", type: "responsive" },
+];
+
+const commonPageLinks = [
+  { label: "商户详情", action: props.onOpenMerchantDetail },
 ];
 
 const componentEntries: Entry[] = [
@@ -83,6 +89,12 @@ const foundationExamples: Entry[] = [
 
 const iterationEntries: Entry[] = [
   {
+    title: "2608实名认证",
+    description: "商户及经营者实名认证",
+    icon: "file-lock-2",
+    action: props.onOpenRealname,
+  },
+  {
     title: "2608业务开通管理",
     description: "服务包开通申请、签约和状态跟踪",
     icon: "credit-card",
@@ -116,7 +128,30 @@ const homeEntries: Entry[] = [
 
     <div v-if="homeView === 'root'" class="preview-home-content preview-portal-content">
       <div class="preview-portal-list">
-        <section v-for="entry in homeEntries" :key="entry.title" class="preview-portal-card" :class="{ 'is-primary': entry.primary }">
+        <section class="preview-portal-card is-primary">
+          <button type="button" @click="homeEntries[0].action">
+            <span class="preview-portal-icon"><LucideIcon :name="homeEntries[0].icon" :size="25" /></span>
+            <span><strong>{{ homeEntries[0].title }}</strong><small>{{ homeEntries[0].description }}</small></span>
+            <LucideIcon name="chevron-right" :size="20" />
+          </button>
+        </section>
+
+        <section class="preview-standard-card preview-common-pages">
+          <div class="preview-card-title">常用页面</div>
+          <div class="preview-standard-links">
+            <button
+              v-for="item in commonPageLinks"
+              :key="item.label"
+              type="button"
+              @click="item.action"
+            >
+              <span>{{ item.label }}</span>
+              <LucideIcon name="chevron-right" :size="18" />
+            </button>
+          </div>
+        </section>
+
+        <section v-for="entry in homeEntries.slice(1)" :key="entry.title" class="preview-portal-card">
           <button type="button" @click="entry.action">
             <span class="preview-portal-icon"><LucideIcon :name="entry.icon" :size="25" /></span>
             <span><strong>{{ entry.title }}</strong><small>{{ entry.description }}</small></span>

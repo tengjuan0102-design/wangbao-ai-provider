@@ -53,12 +53,21 @@ const openActions = (key: string) => {
   if (activeItem.value?.certificate || activeItem.value?.guideUrl) guideOpen.value = true;
   else actionOpen.value = true;
 };
+const openGuide = (key: string) => {
+  activeKey.value = key;
+  guideOpen.value = true;
+};
 const previewExample = (url?: string) => {
   if (!url) return;
   previewKey.value = "";
   previewUrl.value = url;
   previewOpen.value = true;
 };
+const previewGuide = (key: string) => {
+  const item = props.items.find(candidate => candidate.key === key);
+  previewExample(item?.guideUrl);
+};
+defineExpose({ openGuide, previewGuide });
 const previewUploadedPhoto = (key: string, url?: string) => {
   if (!url) return;
   previewKey.value = key;

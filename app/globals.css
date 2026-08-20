@@ -1830,6 +1830,17 @@ body .van-field__control[readonly],
   font-weight: 400;
 }
 
+.bottom-action-bar.is-multiple button > .lucide-icon {
+  width: 24px;
+  min-width: 24px;
+  max-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  overflow: visible;
+  aspect-ratio: 1;
+}
+
 .bottom-action-bar.is-single {
   grid-template-columns: 1fr;
 }
@@ -3596,6 +3607,8 @@ body .van-field__control[readonly],
 }
 
 .list-select-popup {
+  display: flex;
+  flex-direction: column;
   max-height: 72vh;
   overflow: hidden;
   background: #fff;
@@ -3627,8 +3640,11 @@ body .van-field__control[readonly],
 }
 
 .list-select-options {
+  min-height: 0;
+  flex: 1;
   padding: 0 20px calc(16px + env(safe-area-inset-bottom));
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .list-select-option {
@@ -3690,8 +3706,8 @@ body .van-field__control[readonly],
 
 .list-select-option-content strong {
   color: var(--gray-10);
-  font-size: var(--font-heading);
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 400;
   line-height: 1.5;
 }
 
@@ -4440,7 +4456,8 @@ body .van-field__control[readonly],
 .bm-sign-qr-placeholder {
   width: 160px;
   height: 160px;
-  border: 1px dashed var(--gray-4);
+  padding: 10px;
+  border: 1px solid var(--gray-3);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -4450,6 +4467,12 @@ body .van-field__control[readonly],
   color: var(--gray-5);
   font-size: var(--font-small);
   margin-bottom: 20px;
+}
+.bm-sign-qr-placeholder img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .bm-sign-link-row {
   display: flex;
@@ -4469,7 +4492,7 @@ body .van-field__control[readonly],
 
 /* ── 商户详情页 ─────────────────────────────── */
 .merchant-detail-page .merchant-detail-content {
-  padding-bottom: 24px;
+  padding-bottom: calc(102px + env(safe-area-inset-bottom));
 }
 
 /* 业务管理：服务头部（可点击展开） */
