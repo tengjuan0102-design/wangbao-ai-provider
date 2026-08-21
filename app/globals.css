@@ -186,6 +186,27 @@ textarea {
   background: var(--page-background);
 }
 
+/* 全局兜底：所有固定导航栏统一最大宽度 430px 并居中 */
+.van-nav-bar--fixed {
+  right: 0;
+  left: 0;
+  width: 100%;
+  max-width: 430px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+/* 全局兜底：所有固定底部操作栏统一最大宽度 430px 并居中 */
+.bottom-action-bar.is-fixed,
+.provider-action-bar {
+  right: 0;
+  left: 0;
+  width: 100%;
+  max-width: 430px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
 .generated-page .van-nav-bar--fixed {
   top: 0;
 }

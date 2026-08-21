@@ -83,15 +83,10 @@ const toggleService = (serviceId: string) => {
   expandedServices.value = next;
 };
 const isExpanded = (serviceId: string) => expandedServices.value.has(serviceId);
-const authStatusClass = (status: NonNullable<ActivatedService["accountFields"]>[number]["authStatus"]) => ({
-  "待提交": "is-gray",
-  "审核中": "is-warning",
-  "待联系人确认": "is-warning",
-  "待认证": "is-warning",
-  "待授权": "is-warning",
-  "认证驳回": "is-danger",
-  "认证通过": "is-success",
-}[status || "待提交"]);
+// 子商户号授权状态：仅区分「已授权 / 未授权」，不再展示实名流程中间态
+const isAuthorized = (status: NonNullable<ActivatedService["accountFields"]>[number]["authStatus"]) => status === "认证通过";
+const authStatusClass = (status: NonNullable<ActivatedService["accountFields"]>[number]["authStatus"]) =>
+  isAuthorized(status) ? "is-success" : "is-gray";
 const openCertification = (field: NonNullable<ActivatedService["accountFields"]>[number], service: ActivatedService) => {
   if (!field.platform || !field.authStatus) return;
   props.onOpenCertification?.({
@@ -382,7 +377,7 @@ const merchantStores = computed(() => [
                         重新查询
                       </button>
                       <Tag v-if="field.authStatus" :class="['merchant-auth-status', authStatusClass(field.authStatus)]">
-                        {{ field.authStatus }}
+                        {{ isAuthorized(field.authStatus) ? '已授权' : '未授权' }}
                       </Tag>
                       <LucideIcon v-if="field.platform && field.authStatus" name="chevron-right" :size="16" />
                     </strong>

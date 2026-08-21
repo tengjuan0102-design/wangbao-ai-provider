@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import PresentationShell from "./components/presentation-shell.vue";
 import { Button, Field, Form, NavBar } from "vant";
 import PreviewHome from "./components/preview-home.vue";
 import DesignStandard, { type StandardType } from "./components/design-standard.vue";
@@ -14,7 +15,7 @@ import ProviderDetail from "./components/provider-detail.vue";
 import ProviderSearch from "./components/provider-search.vue";
 import AgreementViewer from "./components/agreement-viewer.vue";
 import BusinessManagement, { type AppOrder, type BusinessStatusTab } from "./components/business-management.vue";
-import RealnameManagement, { type RealnameDirectEntry } from "./components/realname-management.vue";
+import RealnameManagement, { type AuthStatus, type RealnameDirectEntry } from "./components/realname-management.vue";
 import MerchantDetail, { type MerchantDetailData } from "./components/merchant-detail.vue";
 import ApplicationDetail from "./components/application-detail.vue";
 import { RegionCascade } from "./components/region-cascade";
@@ -23,7 +24,7 @@ import PhotoUploader from "./components/photo-uploader.vue";
 import LucideIcon from "./components/lucide-icon.vue";
 import IndustryCascade from "./components/industry-cascade.vue";
 
-type Page = "home" | "standard" | "components" | "showcase" | "list" | "detail" | "onboarding" | "provider-list" | "provider-children" | "provider-search" | "provider-detail" | "provider-form" | "form" | "agreement" | "realname-management" | "business-management" | "business-onboarding" | "business-detail" | "merchant-detail";
+type Page = "home" | "standard" | "components" | "showcase" | "list" | "detail" | "onboarding" | "provider-list" | "provider-children" | "provider-search" | "provider-detail" | "provider-form" | "form" | "agreement" | "realname-management" | "business-management" | "business-onboarding" | "business-detail" | "merchant-detail" | "presentation-shell";
 
 const currentPage = ref<Page>("home");
 const agreementTitle = ref("");
@@ -167,7 +168,7 @@ const viewMerchantDetail = (
       accountFields: [
         { label: "付呗 ID", value: "8978788" },
         { label: "微信子商户号", value: "1900000109", platform: "wechat", authStatus: "认证通过" },
-        { label: "支付宝子商户号", value: "2088123456789012", platform: "alipay", authStatus: "待联系人确认" },
+        { label: "支付宝 SMID", value: "2088123456789012", platform: "alipay", authStatus: "待联系人确认" },
         { label: "抖音子商户号", value: "--", syncQuery: true },
       ],
       rates: [
@@ -187,6 +188,7 @@ const viewMerchantDetail = (
       category: "抖音业务",
       description: "顾客使用抖音扫码买单，可使用代金券抵扣并在线支付尾款；支付笔数越多，可获得更多平台流量激励。",
       detailFields: [
+        { label: "服务状态", value: "已启用" },
         { label: "开通时间", value: order.firstSubmitTime },
       ],
     }],
@@ -463,6 +465,58 @@ onMounted(() => {
   window.visualViewport?.addEventListener("resize", syncVisualViewport);
   document.addEventListener("focusin", handleFocusIn);
   document.addEventListener("focusout", handleFocusOut);
+
+  // ── URL query 参数：支持 iframe / 分享直达某个页面状态 ─────────
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("presentation") === "1") {
+    currentPage.value = "presentation-shell";
+  }
+  const page = params.get("page") as Page | null;
+  if (page && [
+    "home", "standard", "components", "showcase", "list", "detail",
+    "onboarding", "provider-list", "provider-children", "provider-search",
+    "provider-detail", "provider-form", "form", "agreement",
+    "realname-management", "business-management", "business-onboarding",
+    "business-detail", "merchant-detail",
+  ].includes(page)) {
+    currentPage.value = page;
+
+    if (page === "merchant-detail") {
+      const merchantId = params.get("merchantId") || "M20260701001";
+      const initialTab = (params.get("merchantDetailTab") as "basic" | "business") || "business";
+      const mockOrder = businessApplications.value.find((o) => o.merchantId === merchantId) ?? {
+        id: `SP${merchantId.replace(/\D/g, "")}`,
+        merchantName: "深圳市南山区旺旺便利店",
+        merchantId,
+        serviceName: "扫码支付",
+        status: "开通成功",
+        firstSubmitTime: "2026-08-10 10:30:00",
+        phone: "13800138001",
+        merchantSource: "existing" as const,
+      };
+      viewMerchantDetail(mockOrder, "home", initialTab);
+    }
+
+    if (page === "realname-management") {
+      const platform = (params.get("platform") as "wechat" | "alipay") || "wechat";
+      const status = (params.get("status") as AuthStatus) || "待提交";
+      const view = (params.get("realnameView") as RealnameDirectEntry["view"]) || "platformDetail";
+      const id = params.get("realnameId") || "M20260701001";
+      const name = params.get("realnameName") || "深圳市南山区旺旺便利店";
+      const phone = params.get("realnamePhone") || "13800138001";
+      const serviceName = params.get("serviceName") || "扫码支付";
+      const subMerchantNo = params.get("subMerchantNo") || (platform === "wechat" ? "1900008201" : "2088680532529491");
+      const wechatStatus = params.get("wechatStatus") as AuthStatus | null;
+      const alipayStatus = params.get("alipayStatus") as AuthStatus | null;
+      realnameDirectEntry.value = {
+        id, name, phone, serviceName, platform, subMerchantNo, status,
+        view,
+        ...(wechatStatus ? { wechatStatus } : {}),
+        ...(alipayStatus ? { alipayStatus } : {}),
+      };
+      realnameBackTarget.value = "home";
+    }
+  }
 });
 
 onBeforeUnmount(() => {
@@ -512,34 +566,41 @@ const saveStore = () => {
 </script>
 
 <template>
-  <PreviewHome
-    v-if="currentPage === 'home'"
-    :on-open-components="() => (currentPage = 'components')"
-    :on-open-standard="openStandard"
-    :on-open-showcase="openShowcase"
-    :on-open-form="() => openForm('home')"
-    :on-open-list="() => (currentPage = 'list')"
-    :on-open-detail="() => { selectedStore = null; currentPage = 'detail'; }"
-    :on-open-merchant-detail="() => viewMerchantDetail({
-      id: 'SP20260810005',
-      merchantName: '深圳市南山区旺旺便利店',
-      merchantId: 'M20260701001',
-      serviceName: '扫码支付',
-      status: '开通成功',
-      firstSubmitTime: '2026-08-10 10:30:00',
-      phone: '13800138001',
-      merchantSource: 'existing'
-    }, 'home', 'basic')"
-    :on-open-onboarding="() => { restoreOnboardingAfterAgreement = false; currentPage = 'onboarding'; }"
-    :on-open-provider="() => (currentPage = 'provider-list')"
-    :on-open-realname="() => { realnameDirectEntry = null; realnameBackTarget = 'home'; currentPage = 'realname-management'; }"
-    :on-open-business-management="() => (currentPage = 'business-management')"
-  />
+  <template v-if="currentPage === 'home'">
+    <PreviewHome
+      :on-open-components="() => (currentPage = 'components')"
+      :on-open-standard="openStandard"
+      :on-open-showcase="openShowcase"
+      :on-open-form="() => openForm('home')"
+      :on-open-list="() => (currentPage = 'list')"
+      :on-open-detail="() => { selectedStore = null; currentPage = 'detail'; }"
+      :on-open-merchant-detail="() => viewMerchantDetail({
+        id: 'SP20260810005',
+        merchantName: '深圳市南山区旺旺便利店',
+        merchantId: 'M20260701001',
+        serviceName: '扫码支付',
+        status: '开通成功',
+        firstSubmitTime: '2026-08-10 10:30:00',
+        phone: '13800138001',
+        merchantSource: 'existing'
+      }, 'home', 'basic')"
+      :on-open-onboarding="() => { restoreOnboardingAfterAgreement = false; currentPage = 'onboarding'; }"
+      :on-open-provider="() => (currentPage = 'provider-list')"
+      :on-open-realname="() => { realnameDirectEntry = null; realnameBackTarget = 'home'; currentPage = 'realname-management'; }"
+      :on-open-business-management="() => (currentPage = 'business-management')"
+      :on-open-presentation="() => (currentPage = 'presentation-shell')"
+    />
+  </template>
 
   <RealnameManagement
     v-else-if="currentPage === 'realname-management'"
     :direct-entry="realnameDirectEntry"
     :on-back="() => { currentPage = realnameBackTarget; realnameDirectEntry = null; }"
+  />
+
+  <PresentationShell
+    v-else-if="currentPage === 'presentation-shell'"
+    :on-back="() => (currentPage = 'home')"
   />
 
   <DesignStandard

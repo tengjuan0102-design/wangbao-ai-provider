@@ -34,6 +34,9 @@ export type RealnameDirectEntry = {
   platform: Platform;
   subMerchantNo: string;
   status: AuthStatus;
+  view?: "list" | "detail" | "platformDetail" | "form";
+  wechatStatus?: AuthStatus;
+  alipayStatus?: AuthStatus;
 };
 
 const props = defineProps<{ onBack: () => void; directEntry?: RealnameDirectEntry | null }>();
@@ -67,17 +70,18 @@ const directMerchant: Merchant | null = props.directEntry ? {
   name: props.directEntry.name,
   phone: props.directEntry.phone,
   serviceName: props.directEntry.serviceName,
-  wechatNo: props.directEntry.platform === "wechat" ? props.directEntry.subMerchantNo : "",
-  wechatStatus: props.directEntry.platform === "wechat" ? props.directEntry.status : "待提交",
-  alipayNo: props.directEntry.platform === "alipay" ? props.directEntry.subMerchantNo : "",
-  alipayStatus: props.directEntry.platform === "alipay" ? props.directEntry.status : "待提交",
+  wechatNo: props.directEntry.platform === "wechat" ? props.directEntry.subMerchantNo : "1900008201",
+  wechatStatus: props.directEntry.wechatStatus ?? (props.directEntry.platform === "wechat" ? props.directEntry.status : "待提交"),
+  alipayNo: props.directEntry.platform === "alipay" ? props.directEntry.subMerchantNo : "2088680532529491",
+  alipayStatus: props.directEntry.alipayStatus ?? (props.directEntry.platform === "alipay" ? props.directEntry.status : "待提交"),
   createdAt: "2026-08-10 10:30:00",
   operatorName: "张老板",
   materialsSubmitted: true,
 } : null;
-const currentView = ref<View>(directMerchant ? "platformDetail" : "list");
+const currentView = ref<View>(props.directEntry?.view ?? (directMerchant ? "platformDetail" : "list"));
 const selected = ref<Merchant | null>(directMerchant);
 const selectedPlatform = ref<Platform>(props.directEntry?.platform ?? "wechat");
+const formReturnView = ref<"list" | "detail" | "platformDetail">("list");
 const isInstitutionSubject = computed(() => ["事业单位", "其他组织"].includes(form.subjectType));
 
 const merchants = reactive<Merchant[]>([
@@ -187,6 +191,15 @@ const alipayInstitutionProofPhotoItems: SinglePhotoItem[] = [
     guideTip: "请参照模板打印，填写完整后加盖公章",
   },
 ];
+const operatorAuthorizationPhotoItems: SinglePhotoItem[] = [
+  {
+    key: "operatorAuthorization",
+    label: "业务办理授权函",
+    guideUrl: "/icons/upload-guides/operator-authorization-template.png",
+    guideTitle: "业务办理授权函示例",
+    guideTip: "请参照模板打印，填写完整后加盖公章",
+  },
+];
 const form = reactive({
   subjectType: "个体商户",
   businessType: "门店场所",
@@ -221,8 +234,10 @@ const licensePhotos = ref<Record<string, Record<string, unknown>[]>>({});
 const storePhotos = ref<Record<string, Record<string, unknown>[]>>({});
 const institutionCertificatePhotos = ref<Record<string, Record<string, unknown>[]>>({});
 const institutionProofPhotos = ref<Record<string, Record<string, unknown>[]>>({});
+const operatorAuthorizationPhotos = ref<Record<string, Record<string, unknown>[]>>({});
 const wechatProofGrid = ref<InstanceType<typeof SinglePhotoGrid> | null>(null);
 const alipayProofGrid = ref<InstanceType<typeof SinglePhotoGrid> | null>(null);
+const operatorAuthorizationGrid = ref<InstanceType<typeof SinglePhotoGrid> | null>(null);
 const photos = ref<Record<string, Record<string, unknown>[]>>({
   portrait: [{ url: "/icons/id-card-example-good.png", status: "done" }],
   emblem: [{ url: "/icons/id-card-emblem-good.png", status: "done" }],
@@ -237,6 +252,7 @@ const enterForm = (merchant: Merchant) => {
   form.contactPhone = merchant.phone;
   form.contactIdType = form.idType;
   form.contactIdNo = form.idNo;
+  formReturnView.value = currentView.value === "detail" ? "detail" : currentView.value === "platformDetail" ? "platformDetail" : "list";
   currentView.value = "form";
 };
 const showContactTip = () => showDialog({
@@ -254,8 +270,22 @@ const enterPlatformDetail = (platform: Platform) => {
 };
 const previewExtensionCode = () => showImagePreview({ images: ["/icons/realname/wechat-extension-code.png"], startPosition: 0 });
 const openMerchant = (merchant: Merchant) => {
-  if (merchant.wechatStatus === "待提交" && merchant.alipayStatus === "待提交") enterForm(merchant);
-  else enterDetail(merchant);
+  enterDetail(merchant);
+};
+const isModifyable = (status: AuthStatus) => status !== "认证通过" && status !== "待提交";
+const confirmModify = (platform: Platform) => {
+  showDialog({
+    title: "修改实名认证",
+    message: "修改后当前认证申请单将被撤销，认证状态重置为「待提交」，需重新提交实名资料并重新走一遍认证流程。是否继续？",
+    confirmButtonText: "去修改",
+    cancelButtonText: "取消",
+    showCancelButton: true,
+  }).then(() => {
+    if (!selected.value) return;
+    if (platform === "wechat") selected.value.wechatStatus = "待提交";
+    else selected.value.alipayStatus = "待提交";
+    enterForm(selected.value);
+  }).catch(() => {});
 };
 const submitCertification = () => {
   if (!selected.value) return;
@@ -286,16 +316,11 @@ const submitCertification = () => {
   showToast("资料提交成功");
   currentView.value = "detail";
 };
-const submitPlatform = (platform: "wechat" | "alipay") => {
-  if (!selected.value) return;
-  if (platform === "wechat") selected.value.wechatStatus = "审核中";
-  else selected.value.alipayStatus = "审核中";
-  showToast(`${platform === "wechat" ? "微信" : "支付宝"}实名资料提交成功`);
-};
 const goBack = () => {
   if (currentView.value === "list") props.onBack();
   else if (currentView.value === "platformDetail" && props.directEntry) props.onBack();
   else if (currentView.value === "platformDetail") currentView.value = "detail";
+  else if (currentView.value === "form") currentView.value = formReturnView.value;
   else currentView.value = "list";
 };
 </script>
@@ -304,6 +329,9 @@ const goBack = () => {
   <main class="generated-page realname-page" :class="{ 'provider-search-page': currentView === 'search' }">
     <NavBar :title="currentView === 'list' ? '实名认证' : currentView === 'search' ? '搜索商户' : currentView === 'form' ? '提交认证' : currentView === 'platformDetail' ? `${platformName}认证详情` : selected?.name || '实名认证详情'" fixed placeholder @click-left="goBack">
       <template #left><LucideIcon name="chevron-left" :size="24" /></template>
+    <template v-if="currentView === 'platformDetail' && isModifyable(platformStatus)" #right>
+      <button type="button" class="realname-nav-modify" @click="confirmModify(selectedPlatform)">修改</button>
+    </template>
     </NavBar>
 
     <template v-if="currentView === 'list'">
@@ -348,7 +376,7 @@ const goBack = () => {
             </div>
             <div class="realname-auth-column">
               <div class="realname-auth-heading"><span>支付宝</span><Tag :class="['realname-status', statusClass(merchant.alipayStatus)]">{{ merchant.alipayStatus }}</Tag></div>
-              <p><span>子商户号</span>{{ merchant.alipayNo }}</p>
+              <p><span>SMID</span>{{ merchant.alipayNo }}</p>
             </div>
           </div>
         </article>
@@ -390,7 +418,7 @@ const goBack = () => {
             </div>
             <div class="realname-auth-column">
               <div class="realname-auth-heading"><span>支付宝</span><Tag :class="['realname-status', statusClass(merchant.alipayStatus)]">{{ merchant.alipayStatus }}</Tag></div>
-              <p><span>子商户号</span>{{ merchant.alipayNo }}</p>
+              <p><span>SMID</span>{{ merchant.alipayNo }}</p>
             </div>
           </div>
         </article>
@@ -417,6 +445,17 @@ const goBack = () => {
             <div class="onboarding-material-field realname-contact-material">
               <div class="onboarding-material-title"><span>证件</span></div>
               <SinglePhotoGrid v-model="contactPhotos" :items="contactPhotoItems" />
+            </div>
+            <div class="onboarding-material-field institution-proof-field">
+              <div class="onboarding-material-title">
+                <span>经办人业务办理授权函</span>
+                <button type="button" @click="operatorAuthorizationGrid?.previewGuide('operatorAuthorization')">查看示例 <LucideIcon name="chevron-right" :size="15" /></button>
+              </div>
+              <div class="onboarding-tip onboarding-helper">
+                <LucideIcon name="info" :size="14" />
+                <span>请参照示例打印授权函，所有信息须完整打印，不支持手写填写，完成后请加盖公章。</span>
+              </div>
+              <SinglePhotoGrid ref="operatorAuthorizationGrid" v-model="operatorAuthorizationPhotos" :items="operatorAuthorizationPhotoItems" />
             </div>
             <Field v-model="form.contactName" label="姓名" placeholder="请输入姓名" />
             <SelectField v-model="form.contactIdType" label="证件类型" placeholder="请选择证件类型" @click="contactIdTypePopup = true" />
@@ -530,13 +569,13 @@ const goBack = () => {
           <section class="realname-platform-card">
             <header><div><img src="/icons/payment/wechat.svg" alt="" /><strong>微信实名认证</strong></div></header>
             <Tag :class="['realname-status', statusClass(selected.wechatStatus)]">{{ selected.wechatStatus }}</Tag>
-            <Button v-if="selected.wechatStatus === '待提交'" type="primary" round size="small" @click="submitPlatform('wechat')">去提交</Button>
+            <Button v-if="selected.wechatStatus === '待提交'" type="primary" round size="small" @click="enterForm(selected)">去提交</Button>
             <Button v-else type="default" round size="small" @click="enterPlatformDetail('wechat')">查看详情</Button>
           </section>
           <section class="realname-platform-card">
             <header><div><img src="/icons/payment/alipay.svg" alt="" /><strong>支付宝实名认证</strong></div></header>
             <Tag :class="['realname-status', statusClass(selected.alipayStatus)]">{{ selected.alipayStatus }}</Tag>
-            <Button v-if="selected.alipayStatus === '待提交'" type="primary" round size="small" @click="submitPlatform('alipay')">去提交</Button>
+            <Button v-if="selected.alipayStatus === '待提交'" type="primary" round size="small" @click="enterForm(selected)">去提交</Button>
             <Button v-else type="default" round size="small" @click="enterPlatformDetail('alipay')">查看详情</Button>
           </section>
         </div>
@@ -574,6 +613,9 @@ const goBack = () => {
           <p>{{ platformStatusMessage }}</p>
           <div v-if="['待联系人确认', '待认证', '待授权'].includes(platformStatus)" class="platform-confirm-qr">
             <img src="/icons/realname/confirmation-qr-placeholder.png" alt="确认二维码示例" />
+          </div>
+          <div v-if="platformStatus === '待提交'" class="platform-detail-actions">
+            <Button type="primary" round size="small" @click="enterForm(selected)">去提交</Button>
           </div>
         </section>
 
@@ -642,7 +684,7 @@ const goBack = () => {
 .realname-business-type-field :deep(.van-radio-group){flex-wrap:nowrap;gap:16px}.realname-business-type-field :deep(.van-radio__label){margin-left:6px;white-space:nowrap}
 .institution-proof-field .onboarding-tip{margin-top:2px;padding-top:2px;padding-bottom:10px;color:var(--gray-7)}
 .institution-proof-field .onboarding-tip>.lucide-icon{color:var(--gray-6)}
-.realname-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.realname-platform-grid .realname-platform-card{min-width:0;margin:0;padding:14px}.realname-platform-grid .realname-platform-card header{margin-bottom:10px}.realname-platform-grid .realname-platform-card header>div{min-width:0;gap:6px}.realname-platform-grid .realname-platform-card header strong{font-size:15px;line-height:23px;font-weight:600;white-space:nowrap}.realname-platform-grid .realname-status{display:table;margin-bottom:12px;font-size:13px;line-height:20px}.realname-platform-grid .van-button{float:none;width:100%;margin-top:0;font-size:14px;line-height:21px}.realname-platform-grid .realname-platform-card::after{display:none}
+.realname-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.realname-platform-grid .realname-platform-card{min-width:0;margin:0;padding:14px}.realname-platform-grid .realname-platform-card header{margin-bottom:10px}.realname-platform-grid .realname-platform-card header>div{min-width:0;gap:6px}.realname-platform-grid .realname-platform-card header strong{font-size:15px;line-height:23px;font-weight:600;white-space:nowrap}.realname-platform-grid .realname-status{display:table;margin-bottom:12px;font-size:13px;line-height:20px}.realname-platform-grid .van-button{float:none;width:100%;margin-top:0;font-size:14px;line-height:21px}.realname-platform-detail-content .platform-detail-actions{margin-top:12px}.platform-detail-actions .van-button{width:100%}.realname-platform-grid .realname-platform-card::after{display:none}
 .realname-refresh-banner{position:sticky;top:46px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:12px 0;border-radius:12px;background:linear-gradient(90deg,#fff6e5 0%,#fff 100%);color:#f59a00;font-size:13px;line-height:20px}.realname-refresh-banner button{flex:none;border:1px solid #f59a00;border-radius:8px;background:rgba(255,255,255,.55);color:#f59a00;padding:5px 8px;font-size:13px;line-height:20px}.realname-merchant-summary h1{font-size:17px;line-height:26px;margin:0 0 12px}.realname-merchant-summary>div,.realname-platform-card dl>div{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:start;min-height:34px;font-size:14px}.realname-merchant-summary span,.realname-platform-card dt{color:#8a95a6}.realname-merchant-summary strong,.realname-platform-card dd{margin:0;text-align:right;font-weight:400;color:#344054;overflow-wrap:anywhere}.realname-platform-card header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.realname-platform-card header>div{display:flex;align-items:center;gap:8px}.realname-platform-card header img{width:20px;height:20px;object-fit:contain}.realname-platform-card header strong{font-size:15px;line-height:23px}.realname-platform-card .van-button{float:right;margin-top:8px;background:#f04144;border-color:#f04144}.realname-platform-card .van-button--default{background:#fff;color:#f04144}.realname-platform-card::after{content:"";display:block;clear:both}.realname-channel-card>h2{margin:0 0 12px;font-size:17px;line-height:26px;font-weight:600}.realname-channel-title{font-size:15px;line-height:23px;font-weight:600;padding:6px 0 12px}.realname-channel-title span{font-size:13px;line-height:20px;font-weight:400;color:#8a95a6}.realname-channel-row{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:46px;padding:8px 0;border-top:1px solid #eceff3;font-size:14px;line-height:21px}.realname-channel-row span{color:#667085}.realname-channel-row strong{font-weight:400;overflow-wrap:anywhere}.realname-channel-card h3{font-size:15px;line-height:23px;font-weight:600;margin:16px 0 10px}.realname-qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.realname-qr-grid>div{border-radius:8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:14px;line-height:21px}.alipay-qr{min-height:146px}.wechat-qr{background:#fff;overflow:hidden;padding:0}.wechat-qr img{width:100%;height:auto;border-radius:8px;display:block}.alipay-qr{background:#4699f9}
 .realname-business-section>h2{margin:0 0 10px;padding:0 2px;font-size:17px;line-height:26px;font-weight:600}.realname-business-card{margin-bottom:12px}.realname-business-card .realname-channel-title{margin:0;padding:0 0 12px;font-size:16px;line-height:24px}.realname-account-group{padding:12px 0;border-top:1px solid #eceff3}.realname-account-group h4{display:flex;align-items:center;gap:7px;margin:0 0 4px;font-size:14px;line-height:21px;font-weight:600}.realname-account-group h4 img{width:18px;height:18px;object-fit:contain}.realname-account-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}.realname-account-row>div{min-width:0}.realname-account-row strong,.realname-account-row span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.realname-account-row strong{font-size:14px;line-height:21px;font-weight:400;color:#1d2939}.realname-account-row span{margin-top:2px;font-size:13px;line-height:20px;color:#8a95a6}.realname-business-card .realname-extension-title{margin:4px 0 10px;padding-top:12px;border-top:1px solid #eceff3;font-size:15px;line-height:23px;font-weight:600}
 .realname-platform-detail-content{--platform-detail-label-width:104px;padding:12px 12px 32px}.platform-detail-status{padding:9px 12px;margin-bottom:12px;border-radius:12px;background:#fff}.platform-detail-status__top{display:flex;align-items:center;justify-content:space-between;gap:10px}.platform-detail-status__top strong{font-size:16px;font-weight:600;line-height:24px}.platform-detail-status__top button{flex:none;padding:4px 8px;border:1px solid currentColor;border-radius:8px;background:rgba(255,255,255,.45);color:inherit;font-size:13px;line-height:20px}.platform-detail-status p{margin:4px 0 0;color:#667085;font-size:13px;line-height:20px;overflow-wrap:anywhere}.platform-detail-status.is-success{background:#ebfff6;color:#1bb373}.platform-detail-status.is-warning,.platform-detail-status.is-processing{background:#fff6e5;color:#f59a00}.platform-detail-status.is-danger{background:#fff5f5;color:#f04144}.platform-detail-status.is-gray{background:#f4f6f8;color:#667085}.platform-confirm-qr{display:flex;justify-content:center;width:132px;height:132px;margin:10px auto 0;padding:8px;border-radius:8px;background:#fff;color:#1d2939;align-items:center}.platform-confirm-qr img{display:block;width:100%;height:100%;object-fit:contain}.platform-detail-card{padding:14px;margin-bottom:12px;border-radius:12px;background:#fff}.platform-detail-card h2{margin:0 0 4px;color:#1d2939;font-size:15px;font-weight:600;line-height:1.5}.platform-detail-card dl{margin:0}.platform-detail-card dl>div{display:grid;grid-template-columns:var(--platform-detail-label-width) minmax(0,1fr);gap:20px;align-items:start;padding:8px 0;font-size:14px;line-height:1.5}.platform-detail-card dt{min-width:0;color:#667085;overflow-wrap:anywhere}.platform-detail-card dd{min-width:0;margin:0;color:#1d2939;text-align:right;overflow-wrap:anywhere}
@@ -650,4 +692,5 @@ const goBack = () => {
 .platform-detail-status.is-warning,.platform-detail-status.is-processing{background:linear-gradient(180deg,#fff6e5 0%,#fff 100%)}
 .platform-detail-status.is-danger{background:linear-gradient(180deg,#fff5f5 0%,#fff 100%)}
 .platform-detail-status.is-gray{background:linear-gradient(180deg,#f4f6f8 0%,#fff 100%)}
+.realname-nav-modify{flex:none;display:flex;align-items:center;padding:5px 4px;border:0;background:transparent;color:var(--gray-8);font-size:15px;line-height:20px;white-space:nowrap}
 </style>
