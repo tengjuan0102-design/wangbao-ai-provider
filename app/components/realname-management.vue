@@ -10,7 +10,7 @@ import SinglePhotoGrid, { type SinglePhotoItem } from "./single-photo-grid.vue";
 import ValidityPeriodField from "./validity-period-field.vue";
 import { RegionCascade } from "./region-cascade";
 
-export type AuthStatus = "待提交" | "审核中" | "待联系人确认" | "待认证" | "待授权" | "认证驳回" | "认证通过";
+export type AuthStatus = "待提交" | "审核中" | "待联系人确认" | "待认证" | "待授权" | "审核驳回" | "认证通过";
 type View = "list" | "search" | "form" | "detail" | "platformDetail";
 export type Platform = "wechat" | "alipay";
 type Merchant = {
@@ -41,7 +41,7 @@ export type RealnameDirectEntry = {
 };
 
 const props = defineProps<{ onBack: () => void; directEntry?: RealnameDirectEntry | null }>();
-const statusOptions: Array<"全部状态" | AuthStatus> = ["全部状态", "待提交", "审核中", "待联系人确认", "待认证", "待授权", "认证驳回", "认证通过"];
+const statusOptions: Array<"全部状态" | AuthStatus> = ["全部状态", "待提交", "审核中", "待联系人确认", "待认证", "待授权", "审核驳回", "认证通过"];
 const keyword = ref("");
 const wechatFilter = ref("全部状态");
 const alipayFilter = ref("全部状态");
@@ -91,7 +91,7 @@ const merchants = reactive<Merchant[]>([
   { id: "M20260702002", name: "福田区天天鲜果店", phone: "13800138002", serviceName: "扫码支付（含抖音）", wechatNo: "1900008202", wechatStatus: "审核中", alipayNo: "2088680532529492", alipayStatus: "待认证", createdAt: "2026-07-02 10:44:55", operatorName: "李经理", materialsSubmitted: true },
   { id: "M20260703003", name: "宝安区乐乐茶餐厅", phone: "13800138003", serviceName: "扫码支付", wechatNo: "1900008203", wechatStatus: "待联系人确认", alipayNo: "2088680532529493", alipayStatus: "待授权", createdAt: "2026-05-29 10:22:55", operatorName: "王女士", materialsSubmitted: true },
   { id: "M20260705005", name: "罗湖区顺顺烟酒行", phone: "13800138005", serviceName: "扫码支付", wechatNo: "1900008205", wechatStatus: "认证通过", alipayNo: "2088680532529495", alipayStatus: "认证通过", createdAt: "2026-05-28 13:32:42", operatorName: "陈老板", materialsSubmitted: true },
-  { id: "M20260708008", name: "福田区华强北手机维修", phone: "13800138008", serviceName: "扫码支付（含抖音）", wechatNo: "1900008208", wechatStatus: "认证驳回", alipayNo: "2088680532529498", alipayStatus: "审核中", createdAt: "2026-05-20 11:53:06", operatorName: "赵师傅", materialsSubmitted: true },
+  { id: "M20260708008", name: "福田区华强北手机维修", phone: "13800138008", serviceName: "扫码支付（含抖音）", wechatNo: "1900008208", wechatStatus: "审核驳回", alipayNo: "2088680532529498", alipayStatus: "审核中", createdAt: "2026-05-20 11:53:06", operatorName: "赵师傅", materialsSubmitted: true },
 ]);
 
 const filteredMerchants = computed(() => merchants.filter((item) => {
@@ -113,7 +113,7 @@ const statusClass = (status: AuthStatus) => ({
   "待联系人确认": "is-warning",
   "待认证": "is-warning",
   "待授权": "is-warning",
-  "认证驳回": "is-danger",
+  "审核驳回": "is-danger",
   "认证通过": "is-success",
 }[status]);
 const platformName = computed(() => selectedPlatform.value === "wechat" ? "微信" : "支付宝");
@@ -127,7 +127,7 @@ const platformStatusMessage = computed(() => ({
   "待联系人确认": `请${confirmer.value}使用${platformName.value}扫描二维码，完成信息确认`,
   "待认证": `请${confirmer.value}使用${platformName.value}扫描二维码，完成商户认证`,
   "待授权": `请${confirmer.value}使用${platformName.value}扫描二维码，完成商户授权`,
-  "认证驳回": `${platformName.value}认证未通过，请根据驳回原因修改后重新提交`,
+  "审核驳回": `${platformName.value}认证未通过，请根据驳回原因修改后重新提交`,
   "认证通过": `${platformName.value}商户认证已通过，可正常使用相关服务`,
 }[platformStatus.value]));
 const businessPackages = computed(() => {
@@ -603,7 +603,7 @@ const goBack = () => {
 
     <template v-else-if="currentView === 'platformDetail' && selected">
       <div class="realname-platform-detail-content">
-        <section :class="['platform-detail-status', `is-${platformStatus === '认证通过' ? 'success' : platformStatus === '认证驳回' ? 'danger' : ['待联系人确认', '待认证', '待授权'].includes(platformStatus) ? 'warning' : platformStatus === '审核中' ? 'processing' : 'gray'}`]">
+        <section :class="['platform-detail-status', `is-${platformStatus === '认证通过' ? 'success' : platformStatus === '审核驳回' ? 'danger' : ['待联系人确认', '待认证', '待授权'].includes(platformStatus) ? 'warning' : platformStatus === '审核中' ? 'processing' : 'gray'}`]">
           <div class="platform-detail-status__top">
             <strong>{{ platformStatus }}</strong>
             <button type="button" @click="showToast('已更新为最新状态')">查询最新状态</button>

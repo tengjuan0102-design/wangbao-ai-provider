@@ -14,7 +14,7 @@ export type ActivatedService = {
     label: string;
     value: string;
     platform?: "wechat" | "alipay";
-    authStatus?: "待提交" | "审核中" | "待联系人确认" | "待认证" | "待授权" | "认证驳回" | "认证通过";
+    authStatus?: "待提交" | "审核中" | "待联系人确认" | "待认证" | "待授权" | "审核驳回" | "认证通过";
     syncQuery?: boolean;
   }>;
   rates?: Array<{ name: string; value: string; logo?: string; child?: boolean }>;

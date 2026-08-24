@@ -117,8 +117,8 @@ const tree: OutlineItem[] = [
       },
       {
         id: "wechat-rejected",
-        title: "微信 · 认证驳回",
-        src: "?page=realname-management&realnameView=platformDetail&platform=wechat&status=认证驳回",
+        title: "微信 · 审核驳回",
+        src: "?page=realname-management&realnameView=platformDetail&platform=wechat&status=审核驳回",
         notes: {
           purpose: "资料未通过平台审核，展示驳回原因并引导商户修改后重新提交。",
           elements: ["红色驳回状态", "驳回原因列表", "修改入口"],
