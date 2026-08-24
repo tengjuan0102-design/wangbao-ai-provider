@@ -211,6 +211,107 @@ textarea {
   top: 0;
 }
 
+/* 顶部搜索导航栏：参考图样式（返回 + 搜索框 + 清空 + 红色搜索按钮） */
+.search-navbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 430px;
+  height: 46px;
+  margin: 0 auto;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--page-background);
+}
+
+.search-navbar-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gray-10);
+  cursor: pointer;
+}
+
+.search-navbar-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: var(--gray-2);
+}
+
+.search-navbar-icon {
+  flex-shrink: 0;
+  color: var(--gray-6);
+}
+
+.search-navbar-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gray-10);
+  font-size: var(--font-body);
+  line-height: 36px;
+  outline: none;
+}
+
+.search-navbar-input::placeholder {
+  color: var(--gray-5);
+}
+
+.search-navbar-clear {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gray-4);
+  color: #fff;
+  cursor: pointer;
+}
+
+.search-navbar-submit {
+  flex-shrink: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--van-primary-color);
+  font-size: var(--font-body);
+  font-weight: 500;
+  line-height: 36px;
+  cursor: pointer;
+}
+
+/* 搜索页使用搜索导航栏时，内容区留出 46px 顶部空间 */
+.provider-search-page {
+  padding-top: 46px;
+}
+
+.realname-page.provider-search-page {
+  padding-top: 46px;
+}
+
 .generated-page .van-nav-bar::after {
   border: 0;
 }

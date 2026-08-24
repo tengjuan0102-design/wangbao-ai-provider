@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { NavBar, Search } from "vant";
-import LucideIcon from "./lucide-icon.vue";
+import SearchNavbar from "./search-navbar.vue";
 import type { ProviderRecord } from "./provider-list.vue";
 
 const props = withDefaults(defineProps<{
@@ -29,18 +28,7 @@ const groupedResults = computed(() => [
 
 <template>
   <main class="generated-page provider-search-page">
-    <NavBar :title="props.title" fixed placeholder @click-left="props.onBack">
-      <template #left><LucideIcon name="chevron-left" :size="24" /></template>
-    </NavBar>
-
-    <div class="provider-search-page-bar">
-      <Search v-model="keyword" autofocus :placeholder="props.placeholder" shape="round" :clearable="false">
-        <template #left-icon><LucideIcon name="search" :size="18" /></template>
-        <template v-if="keyword" #right-icon>
-          <button type="button" class="store-search-clear" aria-label="清除搜索" @click="keyword = ''"><LucideIcon name="x" :size="12" /></button>
-        </template>
-      </Search>
-    </div>
+    <SearchNavbar v-model="keyword" :placeholder="props.placeholder" :on-back="props.onBack" />
 
     <section class="provider-list-content provider-search-results">
       <div v-for="group in groupedResults" :key="group.key" class="provider-search-group">

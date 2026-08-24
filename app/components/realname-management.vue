@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
-import { Button, Empty, Field, NavBar, Radio, RadioGroup, Search, Tag, showDialog, showImagePreview, showToast } from "vant";
+import { Button, Empty, Field, NavBar, Radio, RadioGroup, Tag, showDialog, showImagePreview, showToast } from "vant";
+import SearchNavbar from "./search-navbar.vue";
 import ListSelectPopup from "./list-select-popup.vue";
 import LucideIcon from "./lucide-icon.vue";
 import SelectionIcon from "./selection-icon.vue";
@@ -327,12 +328,17 @@ const goBack = () => {
 
 <template>
   <main class="generated-page realname-page" :class="{ 'provider-search-page': currentView === 'search' }">
-    <NavBar :title="currentView === 'list' ? '实名认证' : currentView === 'search' ? '搜索商户' : currentView === 'form' ? '提交认证' : currentView === 'platformDetail' ? `${platformName}认证详情` : selected?.name || '实名认证详情'" fixed placeholder @click-left="goBack">
-      <template #left><LucideIcon name="chevron-left" :size="24" /></template>
-    <template v-if="currentView === 'platformDetail' && isModifyable(platformStatus)" #right>
-      <button type="button" class="realname-nav-modify" @click="confirmModify(selectedPlatform)">修改</button>
+    <template v-if="currentView === 'search'">
+      <SearchNavbar v-model="keyword" placeholder="搜索商户名称或联系人手机号" :on-back="() => { currentView = 'list'; }" />
     </template>
-    </NavBar>
+    <template v-else>
+      <NavBar :title="currentView === 'list' ? '实名认证' : currentView === 'form' ? '提交认证' : currentView === 'platformDetail' ? `${platformName}认证详情` : selected?.name || '实名认证详情'" fixed placeholder @click-left="goBack">
+        <template #left><LucideIcon name="chevron-left" :size="24" /></template>
+        <template v-if="currentView === 'platformDetail' && isModifyable(platformStatus)" #right>
+          <button type="button" class="realname-nav-modify" @click="confirmModify(selectedPlatform)">修改</button>
+        </template>
+      </NavBar>
+    </template>
 
     <template v-if="currentView === 'list'">
       <div class="provider-list-tools realname-list-tools">
@@ -387,14 +393,6 @@ const goBack = () => {
     </template>
 
     <template v-else-if="currentView === 'search'">
-      <div class="provider-search-page-bar">
-        <Search v-model="keyword" placeholder="搜索商户名称或联系人手机号" shape="round" autofocus :clearable="false">
-          <template #left-icon><LucideIcon name="search" :size="18" /></template>
-          <template v-if="keyword" #right-icon>
-            <button type="button" class="store-search-clear" aria-label="清除搜索" @click="keyword = ''"><LucideIcon name="x" :size="12" /></button>
-          </template>
-        </Search>
-      </div>
       <section class="provider-list-content provider-search-results realname-search-results">
         <div v-if="keyword.trim()" class="provider-search-group-label">搜索结果（{{ searchResults.length }}）</div>
         <article v-for="merchant in searchResults" :key="merchant.id" class="realname-card" @click="openMerchant(merchant)">
