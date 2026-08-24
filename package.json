@@ -8,8 +8,11 @@
   "scripts": {
     "dev": "vite --config vite.config.spa.ts --port 5678 --host",
     "dev:spa": "vite --config vite.config.spa.ts --port 5678 --host",
+    "dev:sites": "vite --config vite.config.ts --port 5678 --host",
     "build": "vite build --config vite.config.spa.ts",
     "build:spa": "vite build --config vite.config.spa.ts",
+    "build:sites": "vite build --config vite.config.ts",
+    "build:vercel": "vite build --config vercel.vite.config.ts",
     "preview": "vite preview --config vite.config.spa.ts --port 5678 --host",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern dist-spa"
   },

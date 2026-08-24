@@ -8,6 +8,7 @@ Vue 3 + Vant 4 移动端 SPA Demo，纯前端静态项目。
 npm install
 npm run dev     # 开发模式，http://localhost:5678
 npm run build   # 构建产物 → dist/
+npm run preview # 本地预览 dist/
 ```
 
 ## 技术栈
@@ -54,7 +55,9 @@ app/
     ├── validity-period-field.vue # 有效期选择
     └── wheel-column.vue          # 滚轮列选择
 
-vite.config.spa.ts   # Vite 纯 SPA 构建配置
+vite.config.spa.ts   # 默认：Vue SPA 本地开发与静态构建
+vite.config.ts       # Sites：Vinext / Cloudflare 托管构建
+vercel.vite.config.ts # Vercel 专用构建
 DESIGN.md            # 设计系统文档 — 做新页面前先看这个
 src/main.ts          # SPA 入口
 
@@ -92,6 +95,11 @@ public/icons/payment/ # 支付方式图标
 | `npm run dev` | 启动开发服务器 (localhost:5678, HMR) |
 | `npm run build` | 构建生产产物到 dist/ |
 | `npm run preview` | 预览构建产物 |
+| `npm run dev:sites` | 启动 Sites / Cloudflare 开发环境 |
+| `npm run build:sites` | 构建 Sites / Cloudflare 产物 |
+| `npm run build:vercel` | 构建 Vercel 静态产物 |
+
+> 日常页面开发只使用前三条命令。Sites 与 Vercel 命令仅用于对应平台的部署验证，避免不同构建入口互相覆盖产物。
 
 ## 线上 Demo
 
