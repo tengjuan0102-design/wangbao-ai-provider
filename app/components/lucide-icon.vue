@@ -1,5 +1,5 @@
 <script lang="ts">
-export type LucideIconName = "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down" | "check" | "x" | "info" | "circle-help" | "pencil" | "percent" | "file-lock-2" | "map-pin" | "search" | "store" | "building-2" | "house" | "camera" | "shopping-cart" | "user-plus" | "network" | "server" | "shuffle" | "stamp" | "circle-dollar-sign" | "package-plus" | "message-circle" | "credit-card" | "music-2" | "summary";
+export type LucideIconName = "chevron-left" | "chevron-right" | "chevron-up" | "chevron-down" | "check" | "copy" | "x" | "info" | "circle-help" | "pencil" | "percent" | "file-lock-2" | "map-pin" | "search" | "store" | "building-2" | "house" | "camera" | "shopping-cart" | "user-plus" | "network" | "server" | "shuffle" | "stamp" | "circle-dollar-sign" | "package-plus" | "message-circle" | "credit-card" | "music-2" | "summary";
 </script>
 
 <script setup lang="ts">
@@ -13,6 +13,7 @@ withDefaults(defineProps<{ name: LucideIconName; size?: number | string; strokeW
     <path v-else-if="name === 'chevron-up'" d="m18 15-6-6-6 6" />
     <path v-else-if="name === 'chevron-down'" d="m6 9 6 6 6-6" />
     <path v-else-if="name === 'check'" d="m20 6-11 11-5-5" />
+    <template v-else-if="name === 'copy'"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></template>
     <template v-else-if="name === 'x'"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></template>
     <template v-else-if="name === 'info'"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></template>
     <template v-else-if="name === 'circle-help'"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 1 1 5.83 1c0 2-3 2-3 4" /><path d="M12 18h.01" /></template>

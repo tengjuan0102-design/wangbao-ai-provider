@@ -84,6 +84,7 @@ const selected = ref<Merchant | null>(directMerchant);
 const selectedPlatform = ref<Platform>(props.directEntry?.platform ?? "wechat");
 const formReturnView = ref<"list" | "detail" | "platformDetail">("list");
 const isInstitutionSubject = computed(() => ["事业单位", "其他组织"].includes(form.subjectType));
+const isEnterpriseSubject = computed(() => form.subjectType === "企业商户");
 
 const merchants = reactive<Merchant[]>([
   { id: "M20260820001", name: "南山区青禾生活超市", phone: "13800138201", serviceName: "扫码支付", wechatNo: "1900008299", wechatStatus: "待提交", alipayNo: "2088680532529599", alipayStatus: "待提交", createdAt: "2026-08-20 10:30:00", operatorName: "周女士", materialsSubmitted: true },
@@ -143,6 +144,15 @@ const businessPackages = computed(() => {
     ],
   }];
 });
+
+const copyAccountNumber = async (number: string) => {
+  try {
+    await navigator.clipboard.writeText(number);
+    showToast("ID 已复制");
+  } catch {
+    showToast("复制失败，请手动复制");
+  }
+};
 
 const photoItems: SinglePhotoItem[] = [
   { key: "portrait", label: "身份证人像面", certificate: true },
@@ -226,6 +236,7 @@ const form = reactive({
   operatorName: "",
   idType: "居民身份证",
   idNo: "440305198805121234",
+  idAddress: "广东省深圳市南山区粤海街道科技园社区科苑路15号科兴科学园A栋",
   idMode: "选择时间",
   idStart: "2019-10-18",
   idEnd: "2039-10-18",
@@ -546,6 +557,7 @@ const goBack = () => {
           <Field v-model="form.operatorName" label="姓名" placeholder="请输入证件上的姓名" />
           <SelectField v-model="form.idType" label="证件类型" placeholder="请选择证件类型" @click="operatorIdTypePopup = true" />
           <Field v-model="form.idNo" label="证件号码" placeholder="请输入证件号码" />
+          <Field v-if="isEnterpriseSubject" v-model="form.idAddress" label="证件地址" placeholder="上传身份证后自动识别，也可手动填写" />
           <ValidityPeriodField v-model:mode="form.idMode" v-model:start="form.idStart" v-model:end="form.idEnd" hide-bottom-line />
         </section>
       </div>
@@ -581,16 +593,22 @@ const goBack = () => {
           <article v-for="business in businessPackages" :key="business.name" class="realname-channel-card realname-business-card">
             <h3 class="realname-channel-title">{{ business.name }}</h3>
             <div class="realname-account-group">
-              <h4><img src="/icons/payment/wechat.svg" alt="" />微信子商户号</h4>
+              <h4>微信子商户号</h4>
               <div v-for="account in business.wechatAccounts" :key="account.number" class="realname-account-row">
-                <div><strong>{{ account.number }}</strong><span>{{ account.merchantName }}</span></div>
+                <div>
+                  <div class="realname-account-id"><strong>{{ account.number }}</strong><button type="button" :aria-label="`复制微信子商户号 ${account.number}`" @click="copyAccountNumber(account.number)"><LucideIcon name="copy" :size="16" :stroke-width="1.8" /></button></div>
+                  <span>{{ account.merchantName }}</span>
+                </div>
                 <Tag :class="['realname-status', account.contractStatus === '已授权' ? 'is-success' : 'is-gray']">{{ account.contractStatus }}</Tag>
               </div>
             </div>
             <div class="realname-account-group">
-              <h4><img src="/icons/payment/alipay.svg" alt="" />支付宝 SMID</h4>
+              <h4>支付宝 SMID</h4>
               <div v-for="account in business.alipayAccounts" :key="account.number" class="realname-account-row">
-                <div><strong>{{ account.number }}</strong><span>{{ account.merchantName }}</span></div>
+                <div>
+                  <div class="realname-account-id"><strong>{{ account.number }}</strong><button type="button" :aria-label="`复制支付宝 SMID ${account.number}`" @click="copyAccountNumber(account.number)"><LucideIcon name="copy" :size="16" :stroke-width="1.8" /></button></div>
+                  <span>{{ account.merchantName }}</span>
+                </div>
                 <Tag :class="['realname-status', account.contractStatus === '已授权' ? 'is-success' : 'is-gray']">{{ account.contractStatus }}</Tag>
               </div>
             </div>
@@ -659,6 +677,7 @@ const goBack = () => {
             <div><dt>姓名</dt><dd>{{ form.operatorName || selected.operatorName }}</dd></div>
             <div><dt>证件类型</dt><dd>{{ form.idType }}</dd></div>
             <div><dt>证件号码</dt><dd>{{ form.idNo }}</dd></div>
+            <div v-if="isEnterpriseSubject"><dt>证件地址</dt><dd>{{ form.idAddress || '—' }}</dd></div>
             <div><dt>证件有效期</dt><dd>{{ form.idMode === '长期有效' ? '长期有效' : `${form.idStart} 至 ${form.idEnd}` }}</dd></div>
           </dl>
         </section>
@@ -684,7 +703,7 @@ const goBack = () => {
 .institution-proof-field .onboarding-tip>.lucide-icon{color:var(--gray-6)}
 .realname-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.realname-platform-grid .realname-platform-card{min-width:0;margin:0;padding:14px}.realname-platform-grid .realname-platform-card header{margin-bottom:10px}.realname-platform-grid .realname-platform-card header>div{min-width:0;gap:6px}.realname-platform-grid .realname-platform-card header strong{font-size:15px;line-height:23px;font-weight:600;white-space:nowrap}.realname-platform-grid .realname-status{display:table;margin-bottom:12px;font-size:13px;line-height:20px}.realname-platform-grid .van-button{float:none;width:100%;margin-top:0;font-size:14px;line-height:21px}.realname-platform-detail-content .platform-detail-actions{margin-top:12px}.platform-detail-actions .van-button{width:100%}.realname-platform-grid .realname-platform-card::after{display:none}
 .realname-refresh-banner{position:sticky;top:46px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:12px 0;border-radius:12px;background:linear-gradient(90deg,#fff6e5 0%,#fff 100%);color:#f59a00;font-size:13px;line-height:20px}.realname-refresh-banner button{flex:none;border:1px solid #f59a00;border-radius:8px;background:rgba(255,255,255,.55);color:#f59a00;padding:5px 8px;font-size:13px;line-height:20px}.realname-merchant-summary h1{font-size:17px;line-height:26px;margin:0 0 12px}.realname-merchant-summary>div,.realname-platform-card dl>div{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:start;min-height:34px;font-size:14px}.realname-merchant-summary span,.realname-platform-card dt{color:#8a95a6}.realname-merchant-summary strong,.realname-platform-card dd{margin:0;text-align:right;font-weight:400;color:#344054;overflow-wrap:anywhere}.realname-platform-card header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.realname-platform-card header>div{display:flex;align-items:center;gap:8px}.realname-platform-card header img{width:20px;height:20px;object-fit:contain}.realname-platform-card header strong{font-size:15px;line-height:23px}.realname-platform-card .van-button{float:right;margin-top:8px;background:#f04144;border-color:#f04144}.realname-platform-card .van-button--default{background:#fff;color:#f04144}.realname-platform-card::after{content:"";display:block;clear:both}.realname-channel-card>h2{margin:0 0 12px;font-size:17px;line-height:26px;font-weight:600}.realname-channel-title{font-size:15px;line-height:23px;font-weight:600;padding:6px 0 12px}.realname-channel-title span{font-size:13px;line-height:20px;font-weight:400;color:#8a95a6}.realname-channel-row{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:46px;padding:8px 0;border-top:1px solid #eceff3;font-size:14px;line-height:21px}.realname-channel-row span{color:#667085}.realname-channel-row strong{font-weight:400;overflow-wrap:anywhere}.realname-channel-card h3{font-size:15px;line-height:23px;font-weight:600;margin:16px 0 10px}.realname-qr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.realname-qr-grid>div{border-radius:8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:14px;line-height:21px}.alipay-qr{min-height:146px}.wechat-qr{background:#fff;overflow:hidden;padding:0}.wechat-qr img{width:100%;height:auto;border-radius:8px;display:block}.alipay-qr{background:#4699f9}
-.realname-business-section>h2{margin:0 0 10px;padding:0 2px;font-size:17px;line-height:26px;font-weight:600}.realname-business-card{margin-bottom:12px}.realname-business-card .realname-channel-title{margin:0;padding:0 0 12px;font-size:16px;line-height:24px}.realname-account-group{padding:12px 0;border-top:1px solid #eceff3}.realname-account-group h4{display:flex;align-items:center;gap:7px;margin:0 0 4px;font-size:14px;line-height:21px;font-weight:600}.realname-account-group h4 img{width:18px;height:18px;object-fit:contain}.realname-account-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}.realname-account-row>div{min-width:0}.realname-account-row strong,.realname-account-row span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.realname-account-row strong{font-size:14px;line-height:21px;font-weight:400;color:#1d2939}.realname-account-row span{margin-top:2px;font-size:13px;line-height:20px;color:#8a95a6}.realname-business-card .realname-extension-title{margin:4px 0 10px;padding-top:12px;border-top:1px solid #eceff3;font-size:15px;line-height:23px;font-weight:600}
+.realname-business-section>h2{margin:0 0 10px;padding:0 2px;font-size:17px;line-height:26px;font-weight:600}.realname-business-card{margin-bottom:12px}.realname-business-card .realname-channel-title{margin:0;padding:0 0 12px;font-size:16px;line-height:24px}.realname-account-group{padding:12px 0;border-top:1px solid #eceff3}.realname-account-group h4{margin:0 0 4px;font-size:14px;line-height:21px;font-weight:600}.realname-account-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}.realname-account-row>div{min-width:0}.realname-account-id{display:flex;align-items:center;gap:4px}.realname-account-row strong,.realname-account-row span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.realname-account-row strong{min-width:0;font-size:14px;line-height:21px;font-weight:400;color:#1d2939}.realname-account-id button{display:flex;flex:none;width:28px;height:28px;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#8a95a6}.realname-account-id button:active{color:#f04144}.realname-account-row span{margin-top:2px;font-size:13px;line-height:20px;color:#8a95a6}.realname-business-card .realname-extension-title{margin:4px 0 10px;padding-top:12px;border-top:1px solid #eceff3;font-size:15px;line-height:23px;font-weight:600}
 .realname-platform-detail-content{--platform-detail-label-width:104px;padding:12px 12px 32px}.platform-detail-status{padding:9px 12px;margin-bottom:12px;border-radius:12px;background:#fff}.platform-detail-status__top{display:flex;align-items:center;justify-content:space-between;gap:10px}.platform-detail-status__top strong{font-size:16px;font-weight:600;line-height:24px}.platform-detail-status__top button{flex:none;padding:4px 8px;border:1px solid currentColor;border-radius:8px;background:rgba(255,255,255,.45);color:inherit;font-size:13px;line-height:20px}.platform-detail-status p{margin:4px 0 0;color:#667085;font-size:13px;line-height:20px;overflow-wrap:anywhere}.platform-detail-status.is-success{background:#ebfff6;color:#1bb373}.platform-detail-status.is-warning,.platform-detail-status.is-processing{background:#fff6e5;color:#f59a00}.platform-detail-status.is-danger{background:#fff5f5;color:#f04144}.platform-detail-status.is-gray{background:#f4f6f8;color:#667085}.platform-confirm-qr{display:flex;justify-content:center;width:132px;height:132px;margin:10px auto 0;padding:8px;border-radius:8px;background:#fff;color:#1d2939;align-items:center}.platform-confirm-qr img{display:block;width:100%;height:100%;object-fit:contain}.platform-detail-card{padding:14px;margin-bottom:12px;border-radius:12px;background:#fff}.platform-detail-card h2{margin:0 0 4px;color:#1d2939;font-size:15px;font-weight:600;line-height:1.5}.platform-detail-card dl{margin:0}.platform-detail-card dl>div{display:grid;grid-template-columns:var(--platform-detail-label-width) minmax(0,1fr);gap:20px;align-items:start;padding:8px 0;font-size:14px;line-height:1.5}.platform-detail-card dt{min-width:0;color:#667085;overflow-wrap:anywhere}.platform-detail-card dd{min-width:0;margin:0;color:#1d2939;text-align:right;overflow-wrap:anywhere}
 .platform-detail-status.is-success{background:linear-gradient(180deg,#ebfff6 0%,#fff 100%)}
 .platform-detail-status.is-warning,.platform-detail-status.is-processing{background:linear-gradient(180deg,#fff6e5 0%,#fff 100%)}
