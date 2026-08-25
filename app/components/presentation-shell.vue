@@ -91,11 +91,11 @@ const tree: OutlineItem[] = [
       },
       {
         id: "wechat-pending-cert",
-        title: "微信 · 待认证",
-        src: "?page=realname-management&realnameView=platformDetail&platform=wechat&status=待认证",
+        title: "微信 · 待法人确认",
+        src: "?page=realname-management&realnameView=platformDetail&platform=wechat&status=待法人确认",
         notes: {
-          purpose: "微信渠道进入待认证阶段，需经办人或法人使用微信扫码完成商户认证。",
-          elements: ["待认证提示", "子商户号", "认证二维码占位", "修改入口"],
+          purpose: "微信渠道进入待法人确认阶段，需经办人或法人使用微信扫码完成法人确认。",
+          elements: ["待法人确认提示", "子商户号", "认证二维码占位", "修改入口"],
           decisions: [
             "修改入口置于顶部导航右侧，遵循全局统一的撤销重提交互。",
             "状态说明文案会根据联系人类型（法人/经办人）动态拼接，减少模板感。",
@@ -110,7 +110,7 @@ const tree: OutlineItem[] = [
           purpose: "资料审核已通过，需联系人使用微信扫码完成商户授权。",
           elements: ["待授权提示", "授权二维码占位", "修改入口"],
           decisions: [
-            "待授权与待认证/待联系人确认同属中间态，使用橙色/黄色警示。",
+            "待授权与待法人确认/待联系人确认同属中间态，使用橙色/黄色警示。",
             "修改入口同样置于顶部，点击后撤销申请单并重置为待提交。",
           ],
         },
