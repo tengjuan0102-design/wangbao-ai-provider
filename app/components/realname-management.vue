@@ -255,7 +255,7 @@ const photos = ref<Record<string, Record<string, unknown>[]>>({
   emblem: [{ url: "/icons/id-card-emblem-good.png", status: "done" }],
 });
 
-const enterForm = (merchant: Merchant) => {
+const enterForm = (merchant: Merchant, returnView?: "list" | "detail" | "platformDetail") => {
   selected.value = merchant;
   form.operatorName = merchant.operatorName;
   form.companyName = merchant.name;
@@ -264,7 +264,7 @@ const enterForm = (merchant: Merchant) => {
   form.contactPhone = merchant.phone;
   form.contactIdType = form.idType;
   form.contactIdNo = form.idNo;
-  formReturnView.value = currentView.value === "detail" ? "detail" : currentView.value === "platformDetail" ? "platformDetail" : "list";
+  formReturnView.value = returnView ?? (currentView.value === "detail" ? "detail" : currentView.value === "platformDetail" ? "platformDetail" : "list");
   currentView.value = "form";
 };
 const showContactTip = () => showDialog({
@@ -296,7 +296,9 @@ const confirmModify = (platform: Platform) => {
     if (!selected.value) return;
     if (platform === "wechat") selected.value.wechatStatus = "待提交";
     else selected.value.alipayStatus = "待提交";
-    enterForm(selected.value);
+    // A pending platform has no standalone detail page. Returning from an
+    // edit goes to the merchant authentication management view instead.
+    enterForm(selected.value, "detail");
   }).catch(() => {});
 };
 const submitCertification = () => {
